@@ -1,9 +1,11 @@
 import Editor, { type Monaco } from '@monaco-editor/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { editor as MonacoEditor } from 'monaco-editor';
 import { useEditorStore } from '../../store/useEditorStore';
 import { useSimulatorStore } from '../../store/useSimulatorStore';
+import { useAuthStore } from '../../store/useAuthStore';
+import { useProjectStore } from '../../store/useProjectStore';
 import { registerRetroAsm, LANGUAGE_ID as RETRO_ASM_ID } from './retroAsmLanguage';
 import { attachIntellisenseMonaco } from '../../lib/intellisenseRegistry';
 import { CHIP_JSON_SCHEMA, CHIP_JSON_SCHEMA_URI } from './chipJsonSchema';
@@ -15,6 +17,7 @@ import {
   registerCodeFormatters,
   setFormatterMessages,
 } from './codeFormatters';
+import { createMonacoCollab, destroyMonacoCollab } from '../../lib/collaboration';
 
 function getLanguage(filename: string): string {
   const ext = filename.split('.').pop()?.toLowerCase() ?? '';
@@ -118,6 +121,53 @@ export const CodeEditor = () => {
       failedTitle: () => t('editor.format.failed', 'Could not format the file'),
     });
   }, [t]);
+
+  // ── Collaboration (Yjs + Monaco) ──────────────────────────────────────────
+  const authUser = useAuthStore((s) => s.user);
+  const currentProject = useProjectStore((s) => s.currentProject);
+  const collabRef = useRef<ReturnType<typeof createMonacoCollab> | null>(null);
+
+  // Initialize collaboration when we have a project, user, and active file
+  useEffect(() => {
+    if (!currentProject?.id || !authUser || !activeFileId || !instance || manifestViewBoardId) {
+      // Cleanup if conditions not met
+      if (collabRef.current) {
+        collabRef.current.dispose();
+        collabRef.current = null;
+      }
+      return;
+    }
+
+    // Create collaboration binding for this file
+    const collab = createMonacoCollab(activeFileId, instance, {
+      projectId: currentProject.id,
+      user: {
+        id: authUser.id,
+        name: authUser.username || authUser.email || 'Anonymous',
+        color: getUserColor(authUser.id),
+      },
+    });
+    collabRef.current = collab;
+
+    return () => {
+      collab.dispose();
+      collabRef.current = null;
+    };
+  }, [currentProject?.id, authUser?.id, activeFileId, instance, manifestViewBoardId]);
+
+  // Helper: generate consistent user color
+  function getUserColor(userId: string): string {
+    const colors = [
+      '#FF6B6B', '#4ECDC4', '#FFE66D', '#95E1D3', '#FFA07A',
+      '#98D8C8', '#F7DC6F', '#BB8FCE', '#85C1E9', '#F8B500',
+      '#00CED1', '#FF69B4',
+    ];
+    let hash = 0;
+    for (let i = 0; i < userId.length; i++) {
+      hash = userId.charCodeAt(i) + ((hash << 5) - hash);
+    }
+    return colors[Math.abs(hash) % colors.length];
+  }
 
   // READ-ONLY libraries.json view (the file explorer's libraries.json entry).
   // Shows the active board's declared library manifest as plain-text JSON, live.

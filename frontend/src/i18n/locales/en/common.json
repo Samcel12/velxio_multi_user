@@ -502,6 +502,23 @@
         "failed": "Failed to duplicate project.",
         "noPermission": "You don't have permission to duplicate this project.",
         "notFound": "Project not found."
+      },
+      "collaboration": {
+        "connected": "Connected",
+        "connecting": "Connecting…",
+        "disconnected": "Disconnected",
+        "synced": "Synced",
+        "syncing": "Syncing…",
+        "peers": "{{count}} peer{{count, plural, one {} other {s}}}",
+        "peersShort": "peers",
+        "peersLabel": "Peers",
+        "collaboratorsLabel": "Collaborators",
+        "syncedLabel": "Synced",
+        "activeCollaborators": "Active collaborators",
+        "collaboratorsList": "Collaborators will appear here",
+        "reconnecting": "Reconnecting…",
+        "reconnectFailed": "Failed to reconnect. Retrying…",
+        "offline": "Offline — changes will sync when reconnected"
       }
     }
   },

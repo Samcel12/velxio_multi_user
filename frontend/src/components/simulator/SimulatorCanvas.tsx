@@ -112,6 +112,10 @@ import { SelectionActionBar } from './SelectionActionBar';
 import { WireModeBanner } from './WireModeBanner';
 import { PinPickerDialog } from './PinPickerDialog';
 import { useButtonKeyBindings } from '../../hooks/useButtonKeyBindings';
+import { createCircuitCollab, destroyCircuitCollab } from '../../lib/collaboration';
+import { useAuthStore } from '../../store/useAuthStore';
+import { useProjectStore } from '../../store/useProjectStore';
+import { CollaborativeCursors } from './CollaborativeCursors';
 import './SimulatorCanvas.css';
 
 /** World-units of tolerance for alignment snap (scales with zoom). */
@@ -574,6 +578,76 @@ export const SimulatorCanvas = ({ headerSlot }: SimulatorCanvasProps = {}) => {
     y: number;
   } | null>(null);
   // Right-click context menu for a wire (add node + color swatches + delete).
+
+  // ── Collaboration (Yjs + Circuit) ──────────────────────────────────────────
+  const authUser = useAuthStore((s) => s.user);
+  const currentProject = useProjectStore((s) => s.currentProject);
+  const circuitCollabRef = useRef<ReturnType<typeof createCircuitCollab> | null>(null);
+
+  // Initialize circuit collaboration when we have a project and user
+  useEffect(() => {
+    if (!currentProject?.id || !authUser) {
+      if (circuitCollabRef.current) {
+        circuitCollabRef.current.dispose();
+        circuitCollabRef.current = null;
+      }
+      return;
+    }
+
+    const collab = createCircuitCollab(
+      // We need to access the provider from somewhere - for now use the existing provider from CodeEditor
+      // This will be improved when we have a shared provider
+      {
+        projectId: currentProject.id,
+        user: {
+          id: authUser.id,
+          name: authUser.username || authUser.email || 'Anonymous',
+          color: getUserColor(authUser.id),
+        },
+      } as any,
+      {
+        onComponentsChange: (newComponents) => {
+          // Update local store with remote components
+          useSimulatorStore.getState().components = newComponents;
+        },
+        onWiresChange: (newWires) => {
+          useSimulatorStore.getState().wires = newWires;
+        },
+        onBoardsChange: (newBoards) => {
+          useSimulatorStore.getState().boards = newBoards;
+        },
+        onRemoteCursor: (cursor) => {
+          // Could show remote cursor on canvas
+          console.log('[SimulatorCanvas] Remote cursor:', cursor);
+        },
+      } as any
+    );
+    circuitCollabRef.current = collab;
+
+    // Sync local state to Yjs on mount
+    collab.syncFromLocal(components, wires, boards);
+
+    return () => {
+      collab.dispose();
+      circuitCollabRef.current = null;
+    };
+  }, [currentProject?.id, authUser?.id, components, wires, boards]);
+
+  // Helper: generate consistent user color
+  function getUserColor(userId: string): string {
+    const colors = [
+      '#FF6B6B', '#4ECDC4', '#FFE66D', '#95E1D3', '#FFA07A',
+      '#98D8C8', '#F7DC6F', '#BB8FCE', '#85C1E9', '#F8B500',
+      '#00CED1', '#FF69B4',
+    ];
+    let hash = 0;
+    for (let i = 0; i < userId.length; i++) {
+      hash = userId.charCodeAt(i) + ((hash << 5) - hash);
+    }
+    return colors[Math.abs(hash) % colors.length];
+  }
+
+  // Board context menu (right-click)
   const [wireContextMenu, setWireContextMenu] = useState<{
     wireId: string;
     /** Screen coords — where the menu paints. */
@@ -3801,6 +3875,15 @@ export const SimulatorCanvas = ({ headerSlot }: SimulatorCanvasProps = {}) => {
             <div className="components-area">
               {registryLoaded && components.map(renderComponent)}
             </div>
+
+            {/* Collaborative cursors - remote user cursors and selections */}
+            <CollaborativeCursors
+              cursors={circuitCollabRef.current?.getRemoteCursors?.() || []}
+              currentUserId={authUser?.id || ''}
+              zoom={zoomRef.current}
+              pan={{ x: panRef.current.x, y: panRef.current.y }}
+              canvasRef={canvasRef}
+            />
 
             {/* Per-board control rows (BoardDock): above components and wires
                 so nothing placed under a board can cover them. Edit actions

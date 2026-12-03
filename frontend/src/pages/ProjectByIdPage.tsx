@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { getProjectById } from '../services/projectService';
+import { getProjectById, getCollaborators } from '../services/projectService';
 import { useSimulatorStore } from '../store/useSimulatorStore';
 import { useProjectStore } from '../store/useProjectStore';
+import { useAuthStore } from '../store/useAuthStore';
 import { useSEO } from '../utils/useSEO';
 import { EditorPage } from './EditorPage';
+import { useCollaboration } from '../lib/collaboration';
 import type { BoardInstance, BoardKind } from '../types/board';
 
 const DOMAIN = 'https://velxio.dev';
@@ -23,9 +25,11 @@ export const ProjectByIdPage: React.FC = () => {
   const setCurrentProject = useProjectStore((s) => s.setCurrentProject);
   const clearCurrentProject = useProjectStore((s) => s.clearCurrentProject);
   const currentProject = useProjectStore((s) => s.currentProject);
+  const authUser = useAuthStore((s) => s.user);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState('');
   const [projectMeta, setProjectMeta] = useState<ProjectMeta | null>(null);
+  const [collabReady, setCollabReady] = useState(false);
 
   // SEO: update once we have real project data; use generic noindex fallback until then.
   useSEO(
@@ -81,6 +85,34 @@ export const ProjectByIdPage: React.FC = () => {
         clearCurrentProject();
       });
   }, [id]);
+
+  // Initialize collaboration after project is loaded
+  useEffect(() => {
+    if (!ready || !id || !authUser) return;
+
+    const { connect, isConnected } = useCollaboration({
+      projectId: id,
+      autoConnect: true,
+      onConnect: () => setCollabReady(true),
+      onDisconnect: () => setCollabReady(false),
+    });
+
+    connect();
+
+    // Only load collaborators for private/unlisted projects
+    if (!authUser) return;
+
+    getCollaborators(id).then((collaborators) => {
+      // Could show collaborator avatars in header
+      console.log('[ProjectByIdPage] Collaborators:', collaborators);
+    }).catch(() => {
+      // Ignore - may not have permission
+    });
+
+    return () => {
+      // Cleanup handled by useCollaboration
+    };
+  }, [ready, id, authUser]);
 
   if (error) {
     return (

@@ -5,10 +5,12 @@ import { useProjectStore } from '../../store/useProjectStore';
 import { ShareModal } from './ShareModal';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { ThemeToggle } from './ThemeToggle';
+import { CollaborationIndicator } from './CollaborationStatus';
 import { useLocalizedHref, useCurrentLocale } from '../../i18n/useLocalizedNavigate';
 import { blogUrlFor } from '../../i18n/path';
 import { trackVisitGitHub, trackVisitDiscord } from '../../utils/analytics';
 import { applyStripLayout, STRIP_BELOW_CLASS } from './headerStripFit';
+import { useAuthStore } from '../../store/useAuthStore';
 import './LanguageSwitcher.css';
 
 const GITHUB_URL = 'https://github.com/davidmonterocrespo24/velxio';
@@ -31,11 +33,28 @@ interface AppHeaderProps {
 export const AppHeader: React.FC<AppHeaderProps> = ({ editorMenu, editorToolbar }) => {
   const location = useLocation();
   const currentProject = useProjectStore((s) => s.currentProject);
+  const authUser = useAuthStore((s) => s.user);
+  const [collabState, setCollabState] = useState<import('../../lib/collaboration').CollabState | null>(null);
+  const [isClient, setIsClient] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [showShareModal, setShowShareModal] = useState(false);
   const { t } = useTranslation();
   const localize = useLocalizedHref();
   const currentLocale = useCurrentLocale();
+
+  // Initialize collaboration on client side only
+  useEffect(() => {
+    setIsClient(true);
+    if (!currentProject?.id) return;
+
+    // Dynamic import to avoid SSR issues
+    import('../../lib/collaboration').then(({ useCollaboration }) => {
+      const { state, subscribe } = useCollaboration.getState();
+      setCollabState(state);
+      const unsubscribe = subscribe((newState) => setCollabState(newState));
+      return unsubscribe;
+    });
+  }, [currentProject?.id]);
 
   // Close mobile menu on route change
   useEffect(() => {
@@ -296,6 +315,11 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ editorMenu, editorToolbar 
               </svg>
               Share
             </button>
+          )}
+
+          {/* Collaboration indicator — visible when a project is loaded and user is authenticated */}
+          {isClient && currentProject && authUser && samePath(location.pathname, localize('/editor')) && collabState && (
+            <CollaborationIndicator state={collabState} />
           )}
 
           {/* Auth UI lives in the pro overlay — sign-in/sign-up buttons
