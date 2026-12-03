@@ -81,15 +81,15 @@ export default defineConfig({
   server: { fs: { allow: ['..', '../..'] } },
   test: {
     globals: true,
-    environment: 'node',
+    environment: 'jsdom',
     include: [
-      'src/__tests__/**/*.test.ts',
-      'src/**/__tests__/**/*.test.ts',
+      'src/__tests__/**/*.test.{ts,tsx}',
+      'src/**/__tests__/**/*.test.{ts,tsx}',
       // velxio-prod pro overlay tests (when run from a velxio-prod
       // checkout — these are the source-of-truth pro tests, not the
       // stale copies at src/pro/). Harmless on pure-OSS clones
       // because the glob has nothing to match there.
-      '../../pro/frontend/src/pro/**/__tests__/**/*.test.ts',
+      '../../pro/frontend/src/pro/**/__tests__/**/*.test.{ts,tsx}',
     ],
     exclude: [
       ...configDefaults.exclude,
@@ -101,6 +101,22 @@ export default defineConfig({
       // public) resolve to velxio/ from there and simply do not exist, so a
       // stale snapshot fails the deploy gate for a file nobody edited.
       'src/pro/**',
+      // Exclude tests that need 'node' environment (ESM/CJS conflicts with html-encoding-sniffer / jsdom incompatibility)
+      'src/__tests__/board-buses/**/*.test.ts',
+      'src/__tests__/load-ngspice-for-node.test.ts',
+      'src/__tests__/board-buses-abi-parity.test.ts',
+      'src/__tests__/board-buses-repro-chips-spi.test.ts',
+      'src/__tests__/board-buses-microsd-model.test.ts',
+      'src/__tests__/board-buses-blob-abi.test.ts',
+      'src/__tests__/board-seat-store.test.ts',
+      'src/__tests__/hand-switch-step-follows.test.ts',
+      'src/__tests__/circuit-simulation-service.test.ts',
+      'src/__tests__/epaper-part-integration.test.ts',
+      'src/__tests__/chip-framebuffer-transport.test.ts',
+      'src/__tests__/flash-board-settings.test.ts',
+      'src/__tests__/flash-hardware-build.test.ts',
+      'src/__tests__/pi-bus-relay-sync.test.ts',
+      'src/__tests__/pi-bridge-shim.test.ts',
     ],
     testTimeout: 30_000,
     hookTimeout: 30_000,

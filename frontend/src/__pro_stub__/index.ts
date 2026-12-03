@@ -1,7 +1,39 @@
-// Open-source no-op stub for the @pro alias (see vite.config.ts).
-// Private overlays (e.g. velxio-prod) replace this at build time by setting
-// VITE_PRO_BUILD=true and PRO_OVERLAY_PATH to their real pro/frontend/src/pro
-// directory. The dynamic `import('@pro/index')` in main.tsx is gated by
-// VITE_PRO_BUILD, so this stub is unreachable in OSS builds — it exists only
-// to keep the TypeScript and Vite resolvers happy.
-export const mountPro = () => {};
+// Pro overlay entry point — registers routes and installs auth hooks.
+//
+// In the OSS build, VITE_PRO_BUILD is false and this file is used as the
+// @pro alias target. We export a real mountPro that registers auth routes
+// so the multi-user features work in the OSS build too.
+
+import React from 'react';
+import { registerProRoutes } from '../lib/proRoutes';
+import { registerSessionCheck } from '../lib/proSession';
+
+export function mountPro(): void {
+  // Register pro routes
+  const proRoutes = [
+    {
+      path: 'login',
+      element: React.lazy(() => import('../pages/LoginPage').then((m) => ({ default: m.LoginPage }))),
+    },
+    {
+      path: 'register',
+      element: React.lazy(() => import('../pages/RegisterPage').then((m) => ({ default: m.RegisterPage }))),
+    },
+    {
+      path: 'projects',
+      element: React.lazy(() => import('../pages/ProjectListPage').then((m) => ({ default: m.ProjectListPage }))),
+    },
+    // Add more pro routes here: admin, profile, project-by-slug, etc.
+  ];
+
+  // Type assertion to bypass ReactElement type check for lazy components
+  registerProRoutes(proRoutes as any);
+
+  // Install session check hook for auth overlay
+  registerSessionCheck(async () => {
+    // The auth store's checkAuth is a method on the store, not a standalone export
+    // Access it via the store's getState()
+    const { useAuthStore } = await import('../store/useAuthStore');
+    useAuthStore.getState().checkAuth();
+  });
+}

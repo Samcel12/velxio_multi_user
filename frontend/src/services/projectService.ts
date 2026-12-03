@@ -67,12 +67,12 @@ export interface ProjectSaveData {
 }
 
 export async function getMyProjects(): Promise<ProjectResponse[]> {
-  const { data } = await api.get<ProjectResponse[]>('/projects/me');
+  const { data } = await api.get<ProjectResponse[]>('/projects');
   return data;
 }
 
-export async function getUserProjects(username: string): Promise<ProjectResponse[]> {
-  const { data } = await api.get<ProjectResponse[]>(`/user/${username}`);
+export async function getPublicProjects(): Promise<ProjectResponse[]> {
+  const { data } = await api.get<ProjectResponse[]>('/projects/public');
   return data;
 }
 
@@ -81,13 +81,8 @@ export async function getProjectById(id: string): Promise<ProjectResponse> {
   return data;
 }
 
-export async function getProject(username: string, slug: string): Promise<ProjectResponse> {
-  const { data } = await api.get<ProjectResponse>(`/user/${username}/${slug}`);
-  return data;
-}
-
 export async function createProject(data: ProjectSaveData): Promise<ProjectResponse> {
-  const { data: result } = await api.post<ProjectResponse>('/projects/', data);
+  const { data: result } = await api.post<ProjectResponse>('/projects', data);
   return result;
 }
 
@@ -125,4 +120,91 @@ export async function duplicateProject(
     options ?? {},
   );
   return result;
+}
+
+// Collaborator types
+export interface CollaboratorResponse {
+  id: string;
+  project_id: string;
+  user_id: string;
+  permission: string;
+  invited_by: string | null;
+  accepted_at: string | null;
+  created_at: string;
+}
+
+export interface CollaboratorAdd {
+  user_id: string;
+  permission: 'read' | 'write' | 'admin';
+}
+
+export interface CollaboratorUpdate {
+  permission: 'read' | 'write' | 'admin';
+}
+
+export async function getCollaborators(projectId: string): Promise<CollaboratorResponse[]> {
+  const { data } = await api.get<CollaboratorResponse[]>(`/projects/${projectId}/collaborators`);
+  return data;
+}
+
+export async function addCollaborator(
+  projectId: string,
+  data: CollaboratorAdd,
+): Promise<CollaboratorResponse> {
+  const { data: result } = await api.post<CollaboratorResponse>(
+    `/projects/${projectId}/collaborators`,
+    data,
+  );
+  return result;
+}
+
+export async function updateCollaborator(
+  projectId: string,
+  userId: string,
+  data: CollaboratorUpdate,
+): Promise<CollaboratorResponse> {
+  const { data: result } = await api.put<CollaboratorResponse>(
+    `/projects/${projectId}/collaborators/${userId}`,
+    data,
+  );
+  return result;
+}
+
+export async function removeCollaborator(projectId: string, userId: string): Promise<void> {
+  await api.delete(`/projects/${projectId}/collaborators/${userId}`);
+}
+
+// Version types
+export interface VersionResponse {
+  id: string;
+  project_id: string;
+  author_id: string;
+  message: string | null;
+  created_at: string;
+}
+
+export interface VersionCreate {
+  snapshot: Record<string, unknown>;
+  message?: string;
+}
+
+export async function getVersions(projectId: string): Promise<VersionResponse[]> {
+  const { data } = await api.get<VersionResponse[]>(`/projects/${projectId}/versions`);
+  return data;
+}
+
+export async function createVersion(
+  projectId: string,
+  data: VersionCreate,
+): Promise<VersionResponse> {
+  const { data: result } = await api.post<VersionResponse>(
+    `/projects/${projectId}/versions`,
+    data,
+  );
+  return result;
+}
+
+export async function getVersion(projectId: string, versionId: string): Promise<VersionResponse> {
+  const { data } = await api.get<VersionResponse>(`/projects/${projectId}/versions/${versionId}`);
+  return data;
 }

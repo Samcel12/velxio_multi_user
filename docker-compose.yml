@@ -5,6 +5,36 @@
 # The root .env supplies build settings and container defaults. Optional
 # backend/.env can override those defaults for backend settings such as OAuth.
 services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: velxio-postgres
+    restart: unless-stopped
+    environment:
+      - POSTGRES_DB=velxio
+      - POSTGRES_USER=velxio
+      - POSTGRES_PASSWORD=velxio
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U velxio -d velxio"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  redis:
+    image: redis:7-alpine
+    container_name: velxio-redis
+    restart: unless-stopped
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
   velxio:
     build:
       context: .
@@ -26,7 +56,7 @@ services:
       # QEMU download settings belong to the build args and secret above.
       - VELXIO_LICENSE_KEY=
       - QEMU_RELEASE_URL=
-      - DATABASE_URL=sqlite+aiosqlite:////app/data/velxio.db
+      - DATABASE_URL=postgresql+asyncpg://velxio:velxio@postgres:5432/velxio
       - DATA_DIR=/app/data
       - IDF_PATH=/opt/esp-idf
       - IDF_TOOLS_PATH=/root/.espressif
@@ -42,11 +72,18 @@ services:
       # to disable without rebuilding the image (fallback to per-compile
       # tempfile.TemporaryDirectory behaviour).
       - VELXIO_PERSISTENT_BUILD_DIR=1
+      # Redis for sessions and pub/sub
+      - REDIS_URL=redis://redis:6379/0
     volumes:
       - ./data:/app/data
       - arduino-libs:/root/.arduino15
       - ccache:/var/cache/ccache
       - velxio-build:/var/lib/velxio-build
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost/health"]
       interval: 30s
@@ -62,3 +99,5 @@ volumes:
   arduino-libs:
   ccache:
   velxio-build:
+  postgres-data:
+  redis-data:
