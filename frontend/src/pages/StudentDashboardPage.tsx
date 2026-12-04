@@ -586,13 +586,4 @@ const styles: Record<string, React.CSSProperties> = {
     color: 'var(--wb-12)',
     outline: 'none',
   },
-  unauthorized: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
-    minHeight: '50vh',
-    textAlign: 'center',
-    color: 'var(--wb-10)',
-  },
 };

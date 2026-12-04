@@ -43,6 +43,10 @@ export function mountPro(): void {
       path: 'teacher/:classroomId/exercises/:exerciseId',
       element: React.lazy(() => import('../pages/ExerciseEditorPage').then((m) => ({ default: m.ExerciseEditorPage }))),
     },
+    {
+      path: 'student/:classroomId/exercises/:exerciseId/submissions/:submissionId',
+      element: React.lazy(() => import('../pages/SubmissionGradingPage').then((m) => ({ default: m.SubmissionGradingPage }))),
+    },
     // Add more pro routes here: admin, profile, project-by-slug, etc.
   ];
 

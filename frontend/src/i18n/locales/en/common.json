@@ -372,7 +372,7 @@
   "starBanner": {
     "ariaLabel": "Star Velxio on GitHub",
     "title": "Enjoying Velxio?",
-    "body": "A ⭐ on GitHub helps more developers discover the project — it only takes 2 seconds!",
+    "body": "A star on GitHub helps more developers discover the project — it only takes 2 seconds!",
     "title2": "One quick favor?",
     "body2": "Velxio is free and open-source. A star on GitHub is the simplest way to support it and help more people find the project.",
     "cta": "Star on GitHub",
@@ -583,35 +583,6 @@
       "pending": "Pending Invitations"
     },
     "recentExercises": "Recent Exercises",
-    "joinClassroom": "Join Classroom",
-    "createClassroom": "Create Classroom",
-    "createFirstClassroom": "Create your first classroom",
-    "noClassrooms": "No classrooms yet",
-    "noClassroomsDesc": "Create your first classroom to start managing students and exercises.",
-    "code": "Code",
-    "studentsLabel": "Students",
-    "exercisesLabel": "Exercises",
-    "groupsLabel": "Groups",
-    "pending": "Pending",
-    "noExercises": "No exercises yet. Create one to get started!",
-    "joinPrompt": "Enter the classroom join code:",
-    "joinError": "Invalid code. Please try again.",
-    "createError": "Failed to create classroom. Please try again.",
-    "deleteError": "Failed to delete classroom. Please try again.",
-    "deleteConfirm": "Are you sure you want to delete this classroom? This cannot be undone.",
-    "tabs": {
-      "overview": "Overview",
-      "students": "Students",
-      "exercises": "Exercises",
-      "groups": "Groups",
-      "settings": "Settings"
-    },
-    "stats": {
-      "students": "Students",
-      "exercises": "Exercises",
-      "groups": "Groups",
-      "pending": "Pending"
-    },
     "student": {
       "name": "Name",
       "email": "Email",
@@ -643,17 +614,6 @@
       "starterProject": "Starter Project",
       "noExercises": "No exercises yet. Create one to get started!"
     },
-    "role": {
-      "student": "Student",
-      "ta": "Teaching Assistant",
-      "teacher": "Teacher"
-    },
-    "enrollmentStatus": {
-      "pending": "Pending",
-      "active": "Active",
-      "removed": "Removed",
-      "dropped": "Dropped"
-    },
     "groups": {
       "title": "Groups",
       "create": "Create Group",
@@ -674,12 +634,6 @@
       "dangerZone": "Danger Zone",
       "deleteClassroom": "Delete Classroom",
       "deleteConfirm": "This will permanently delete the classroom and all its data. This action cannot be undone."
-    },
-    "stats": {
-      "students": "Students",
-      "exercises": "Exercises",
-      "groups": "Groups",
-      "pending": "Pending"
     }
   },
   "student": {
@@ -702,22 +656,12 @@
     "myClasses": "My Classes",
     "myExercises": "My Exercises",
     "mySubmissions": "My Submissions",
-    "joinClassroom": "Join Classroom",
     "joinButton": "Join Classroom",
-    "noClassrooms": "No classrooms yet",
-    "noClassroomsDesc": "Join a classroom using a code from your teacher to get started.",
-    "code": "Code",
-    "exercisesLabel": "Exercises",
-    "noExercises": "No exercises yet. Start by joining a classroom!",
-    "joinPrompt": "Enter the classroom join code:",
-    "joinError": "Invalid code. Please try again.",
     "tabs": {
       "myclasses": "My Classes",
       "myexercises": "My Exercises",
       "mysubmissions": "My Submissions"
     },
-    "myExercises": "My Exercises",
-    "noExercises": "No exercises yet. Join a classroom to see exercises!",
     "exercise": {
       "title": "Title",
       "type": "Type",
@@ -726,89 +670,40 @@
       "actions": "Actions",
       "view": "View"
     },
-    "mySubmissions": "My Submissions",
     "submission": {
       "exercise": "Exercise",
       "status": "Status",
       "submittedAt": "Submitted",
       "grade": "Grade",
       "actions": "Actions",
-      "view": "View"
-    },
-    "submissionStatus": {
-      "draft": "Draft",
-      "submitted": "Submitted",
-      "late": "Late",
+      "view": "View",
+      "grading": "Grading",
+      "notFound": "Submission not found.",
+      "loadError": "Failed to load submission.",
+      "saveError": "Failed to save submission.",
+      "gradeError": "Failed to grade submission.",
+      "gradedSuccess": "Submission graded successfully.",
+      "saved": "Saved",
       "graded": "Graded",
-      "returned": "Returned"
-    }
-  },
-  "exercise": {
-    "editTitle": "Edit Exercise",
-    "createTitle": "Create Exercise",
-    "loading": "Loading exercise…",
-    "loadError": "Failed to load exercise.",
-    "saveError": "Failed to save exercise.",
-    "rubricSaveError": "Failed to save rubric.",
-    "sections": {
-      "details": "Details",
-      "rubric": "Rubric",
-      "settings": "Settings"
-    },
-    "title": "Title",
-    "titlePlaceholder": "e.g. LED Blink Circuit",
-    "type": "Type",
-    "typePlaceholder": "Select type",
-    "type": {
-      "code": "Code",
-      "circuit": "Circuit",
-      "hybrid": "Hybrid (Code + Circuit)",
-      "quiz": "Quiz"
-    },
-    "status": "Status",
-    "status": {
-      "draft": "Draft",
-      "published": "Published",
-      "archived": "Archived"
-    },
-    "maxPoints": "Max Points",
-    "description": "Description",
-    "descriptionPlaceholder": "Describe the exercise…",
-    "instructions": "Instructions",
-    "instructionsPlaceholder": "Detailed instructions for students…",
-    "maxGroupSize": "Max Group Size",
-    "allowGroupSubmission": "Allow Group Submission",
-    "dueDate": "Due Date",
-    "availableFrom": "Available From",
-    "availableUntil": "Available Until",
-    "allowLateSubmission": "Allow Late Submission",
-    "latePenalty": "Late Penalty (%)",
-    "starterProject": "Starter Project",
-    "saveRubric": "Save Rubric",
-    "rubric": "Rubric",
-    "addCriterion": "Add Criterion",
-    "criterion": {
-      "name": "Name",
-      "namePlaceholder": "e.g. Circuit Design",
-      "description": "Description",
-      "descriptionPlaceholder": "What is being evaluated…",
-      "maxPoints": "Max Points"
-    },
-    "rubricTotal": "Rubric Total",
-    "save": "Save",
-    "saving": "Saving…",
-    "sections": {
-      "details": "Details",
-      "rubric": "Rubric",
-      "settings": "Settings"
-    },
-    "settings": {
-      "visibility": "Visibility",
-      "availability": "Availability",
-      "groupWork": "Group Work",
-      "latePenalty": "Late Penalty (%)",
-      "availableFrom": "Available From",
-      "availableUntil": "Available Until"
+      "returned": "Returned to student",
+      "saveDraft": "Save Draft",
+      "submitGrades": "Submit Grades",
+      "returnToStudent": "Return to Student",
+      "notSubmitted": "Not submitted yet",
+      "submitted": "Submitted",
+      "submittedAt": "Submitted",
+      "overallFeedback": "Overall Feedback",
+      "feedbackPlaceholder": "Enter overall feedback for the student…",
+      "teacherFeedback": "Teacher Feedback",
+      "mySubmission": "My Submission",
+      "mySubmissions": "My Submissions",
+      "detailedGrades": "Detailed Grades",
+      "criterion": "Criterion",
+      "maxPoints": "Max Points",
+      "earnedPoints": "Earned Points",
+      "feedback": "Feedback",
+      "feedbackPlaceholder": "Enter feedback for this criterion…",
+      "total": "Total"
     }
   },
   "projects": {
@@ -849,6 +744,9 @@
     "save": "Save",
     "delete": "Delete",
     "edit": "Edit",
-    "close": "Close"
+    "close": "Close",
+    "back": "Back",
+    "loading": "Loading…",
+    "saving": "Saving…"
   }
 }
