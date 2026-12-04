@@ -682,6 +682,135 @@
       "pending": "Pending"
     }
   },
+  "student": {
+    "dashboard": "Student Dashboard",
+    "unauthorized": "Student Access Required",
+    "unauthorizedDesc": "You must be logged in as a student to access this page.",
+    "loadError": "Failed to load classrooms.",
+    "joinError": "Failed to join classroom.",
+    "joinPrompt": "Enter the classroom join code:",
+    "joinClassroom": "Join Classroom",
+    "join": "Join",
+    "joinCode": "Join Code",
+    "joinCodePlaceholder": "e.g. ABC123XY",
+    "noClassrooms": "No classrooms yet",
+    "noClassroomsDesc": "Join a classroom using a code from your teacher to get started.",
+    "noExercises": "No exercises yet",
+    "noDescription": "No description",
+    "code": "Code",
+    "exercises": "Exercises",
+    "myClasses": "My Classes",
+    "myExercises": "My Exercises",
+    "mySubmissions": "My Submissions",
+    "joinClassroom": "Join Classroom",
+    "joinButton": "Join Classroom",
+    "noClassrooms": "No classrooms yet",
+    "noClassroomsDesc": "Join a classroom using a code from your teacher to get started.",
+    "code": "Code",
+    "exercisesLabel": "Exercises",
+    "noExercises": "No exercises yet. Start by joining a classroom!",
+    "joinPrompt": "Enter the classroom join code:",
+    "joinError": "Invalid code. Please try again.",
+    "tabs": {
+      "myclasses": "My Classes",
+      "myexercises": "My Exercises",
+      "mysubmissions": "My Submissions"
+    },
+    "myExercises": "My Exercises",
+    "noExercises": "No exercises yet. Join a classroom to see exercises!",
+    "exercise": {
+      "title": "Title",
+      "type": "Type",
+      "dueDate": "Due Date",
+      "status": "Status",
+      "actions": "Actions",
+      "view": "View"
+    },
+    "mySubmissions": "My Submissions",
+    "submission": {
+      "exercise": "Exercise",
+      "status": "Status",
+      "submittedAt": "Submitted",
+      "grade": "Grade",
+      "actions": "Actions",
+      "view": "View"
+    },
+    "submissionStatus": {
+      "draft": "Draft",
+      "submitted": "Submitted",
+      "late": "Late",
+      "graded": "Graded",
+      "returned": "Returned"
+    }
+  },
+  "exercise": {
+    "editTitle": "Edit Exercise",
+    "createTitle": "Create Exercise",
+    "loading": "Loading exercise…",
+    "loadError": "Failed to load exercise.",
+    "saveError": "Failed to save exercise.",
+    "rubricSaveError": "Failed to save rubric.",
+    "sections": {
+      "details": "Details",
+      "rubric": "Rubric",
+      "settings": "Settings"
+    },
+    "title": "Title",
+    "titlePlaceholder": "e.g. LED Blink Circuit",
+    "type": "Type",
+    "typePlaceholder": "Select type",
+    "type": {
+      "code": "Code",
+      "circuit": "Circuit",
+      "hybrid": "Hybrid (Code + Circuit)",
+      "quiz": "Quiz"
+    },
+    "status": "Status",
+    "status": {
+      "draft": "Draft",
+      "published": "Published",
+      "archived": "Archived"
+    },
+    "maxPoints": "Max Points",
+    "description": "Description",
+    "descriptionPlaceholder": "Describe the exercise…",
+    "instructions": "Instructions",
+    "instructionsPlaceholder": "Detailed instructions for students…",
+    "maxGroupSize": "Max Group Size",
+    "allowGroupSubmission": "Allow Group Submission",
+    "dueDate": "Due Date",
+    "availableFrom": "Available From",
+    "availableUntil": "Available Until",
+    "allowLateSubmission": "Allow Late Submission",
+    "latePenalty": "Late Penalty (%)",
+    "starterProject": "Starter Project",
+    "saveRubric": "Save Rubric",
+    "rubric": "Rubric",
+    "addCriterion": "Add Criterion",
+    "criterion": {
+      "name": "Name",
+      "namePlaceholder": "e.g. Circuit Design",
+      "description": "Description",
+      "descriptionPlaceholder": "What is being evaluated…",
+      "maxPoints": "Max Points"
+    },
+    "rubricTotal": "Rubric Total",
+    "save": "Save",
+    "saving": "Saving…",
+    "sections": {
+      "details": "Details",
+      "rubric": "Rubric",
+      "settings": "Settings"
+    },
+    "settings": {
+      "visibility": "Visibility",
+      "availability": "Availability",
+      "groupWork": "Group Work",
+      "latePenalty": "Late Penalty (%)",
+      "availableFrom": "Available From",
+      "availableUntil": "Available Until"
+    }
+  },
   "projects": {
     "title": "My Projects",
     "newProject": "New project",

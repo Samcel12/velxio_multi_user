@@ -31,6 +31,18 @@ export function mountPro(): void {
       path: 'teacher/join/:code',
       element: React.lazy(() => import('../pages/TeacherDashboardPage').then((m) => ({ default: m.TeacherDashboardPage }))),
     },
+    {
+      path: 'student/:classroomId?',
+      element: React.lazy(() => import('../pages/StudentDashboardPage').then((m) => ({ default: m.StudentDashboardPage }))),
+    },
+    {
+      path: 'student/join/:code',
+      element: React.lazy(() => import('../pages/StudentDashboardPage').then((m) => ({ default: m.StudentDashboardPage }))),
+    },
+    {
+      path: 'teacher/:classroomId/exercises/:exerciseId',
+      element: React.lazy(() => import('../pages/ExerciseEditorPage').then((m) => ({ default: m.ExerciseEditorPage }))),
+    },
     // Add more pro routes here: admin, profile, project-by-slug, etc.
   ];
 
