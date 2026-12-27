@@ -1,35 +1,37 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { CollabProvider, createCollabProvider, destroyCollabProvider, getCollabProvider, type CollabUser } from '../lib/collaboration/CollabProvider';
 
-// Mock yjs and y-webrtc
+// Mock yjs, y-webrtc and y-protocols. CollabProvider constructs all three
+// with `new`, and vitest mock functions are not constructable, so each
+// mock is a real class.
 vi.mock('yjs', () => {
-  const mockDoc = {
-    getMap: vi.fn(() => new Map()),
-    getArray: vi.fn(() => []),
-    on: vi.fn(),
-    destroy: vi.fn(),
-  };
-  return {
-    Doc: vi.fn(() => mockDoc),
-  };
+  class MockDoc {
+    getMap = vi.fn(() => new Map());
+    getArray = vi.fn(() => []);
+    on = vi.fn();
+    destroy = vi.fn();
+  }
+  return { Doc: MockDoc };
 });
 
-vi.mock('y-webrtc', () => ({
-  WebrtcProvider: vi.fn(() => ({
-    on: vi.fn(),
-    destroy: vi.fn(),
-    getPeers: vi.fn(() => new Map()),
-  })),
-}));
+vi.mock('y-webrtc', () => {
+  class MockWebrtcProvider {
+    on = vi.fn();
+    destroy = vi.fn();
+    getPeers = vi.fn(() => new Map());
+  }
+  return { WebrtcProvider: MockWebrtcProvider };
+});
 
-vi.mock('y-protocols/awareness.js', () => ({
-  Awareness: vi.fn(() => ({
-    setLocalState: vi.fn(),
-    getStates: vi.fn(() => new Map()),
-    on: vi.fn(),
-    clientID: 1,
-  })),
-}));
+vi.mock('y-protocols/awareness.js', () => {
+  class MockAwareness {
+    setLocalState = vi.fn();
+    getStates = vi.fn(() => new Map());
+    on = vi.fn();
+    clientID = 1;
+  }
+  return { Awareness: MockAwareness };
+});
 
 describe('CollabProvider', () => {
   const mockUser: CollabUser = {
@@ -70,7 +72,7 @@ describe('CollabProvider', () => {
     const events: any[] = [];
     const unsubscribe = provider.on((event) => events.push(event));
 
-    provider.connect();
+    provider.connect('wss://signaling.example.com');
 
     // Simulate connection
     const webRTCProvider = (provider as any).provider;
@@ -85,7 +87,7 @@ describe('CollabProvider', () => {
 
   it('disconnects and cleans up state', () => {
     const provider = new CollabProvider('project-1', mockUser);
-    provider.connect();
+    provider.connect('wss://signaling.example.com');
     provider.disconnect();
 
     expect(provider.getState().connected).toBe(false);
@@ -140,7 +142,7 @@ describe('CollabProvider', () => {
 
   it('destroys properly', () => {
     const provider = new CollabProvider('project-1', mockUser);
-    provider.connect();
+    provider.connect('wss://signaling.example.com');
     provider.destroy();
 
     expect(provider.getState().connected).toBe(false);

@@ -11,7 +11,45 @@ env:
   IMAGE_NAME: ${{ github.repository }}
 
 jobs:
+  # Backend smoke gate: import the FastAPI app and run the auth-flow tests
+  # BEFORE the image is pushed, so a backend regression never publishes.
+  backend-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install backend dependencies
+        run: pip install -r backend/requirements.txt pytest
+
+      - name: Import app and assert the multi-user routes are wired
+        working-directory: backend
+        env:
+          DATABASE_URL: sqlite+aiosqlite:////tmp/velxio-smoke.db
+        run: |
+          python - <<'EOF'
+          from app.main import app
+          paths = {getattr(r, 'path', '') for r in app.routes}
+          missing = [
+              p for p in ('/api/auth/register', '/api/auth/login', '/api/auth/me',
+                          '/api/classrooms', '/api/projects')
+              if p not in paths
+          ]
+          assert not missing, 'missing routes: %s' % missing
+          print('multi-user routes OK')
+          EOF
+
+      - name: Run auth flow tests
+        working-directory: backend
+        run: pytest tests/test_auth_flow.py -q --tb=short
+
   build-and-push-image:
+    needs: backend-smoke
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -59,7 +97,7 @@ jobs:
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8  # v6.19.2
         env:
           # v6 uploads a .dockerbuild provenance artifact per build with NO
-          # expiry — 768 of them silently exhausted the account's Actions
+          # expiry - 768 of them silently exhausted the account's Actions
           # artifact-storage quota (which then broke artifact uploads in
           # every other repo, e.g. qemu-lcgamboa's libqemu release CI).
           DOCKER_BUILD_RECORD_UPLOAD: "false"
@@ -83,12 +121,6 @@ jobs:
           # to make incremental rebuilds fast on the layers that matter.
           cache-to: type=gha,mode=min
 
-      - name: Ping search engines with sitemap
-        if: success()
-        run: |
-          curl -s "https://www.google.com/ping?sitemap=https%3A%2F%2Fvelxio.dev%2Fsitemap.xml" -o /dev/null -w "Google ping: %{http_code}\n"
-          curl -s "https://www.bing.com/ping?sitemap=https%3A%2F%2Fvelxio.dev%2Fsitemap.xml" -o /dev/null -w "Bing ping: %{http_code}\n"
-
       - name: Update Docker Hub description
         if: ${{ env.DOCKERHUB_USERNAME != '' && env.DOCKERHUB_TOKEN != '' }}
         env:
@@ -99,5 +131,5 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
           repository: ${{ secrets.DOCKERHUB_USERNAME }}/velxio
-          short-description: "Local, open-source Arduino emulator — real AVR8 emulation, 48+ components, Monaco editor, arduino-cli backend."
+          short-description: "Local, open-source Arduino emulator - real AVR8 emulation, 48+ components, Monaco editor, arduino-cli backend."
           readme-filepath: ./README.md

@@ -42,15 +42,15 @@
       "label": "Supported Hardware",
       "titleLine1": "Every architecture.",
       "titleLine2": "One tool.",
-      "subtitle": "35 boards across 6 CPU architectures — AVR8, ARM Cortex-M, ARM Cortex-A, RISC-V, Xtensa, and Linux. Including partner boards from Pimoroni, M5Stack, Seeed Studio and DFRobot. All running locally, no cloud needed."
+      "subtitle": "35 boards across 6 CPU architectures - AVR8, ARM Cortex-M, ARM Cortex-A, RISC-V, Xtensa, and Linux. Including partner boards from Pimoroni, M5Stack, Seeed Studio and DFRobot. All running locally, no cloud needed."
     },
     "features": {
       "label": "Features",
       "title": "Everything you need.",
-      "subtitle": "A complete IDE, compiler, and multi-architecture simulator — running locally with no external services required.",
+      "subtitle": "A complete IDE, compiler, and multi-architecture simulator - running locally with no external services required.",
       "spice": {
         "title": "Real-Time SPICE Analog",
-        "desc": "ngspice-WASM engine — full Modified Nodal Analysis at ~60 Hz. Resistors, capacitors, op-amps, BJTs, MOSFETs, regulators behave like real silicon, not idealised models."
+        "desc": "ngspice-WASM engine - full Modified Nodal Analysis at ~60 Hz. Resistors, capacitors, op-amps, BJTs, MOSFETs, regulators behave like real silicon, not idealised models."
       },
       "engines": {
         "title": "5 Emulation Engines",
@@ -62,7 +62,7 @@
       },
       "components": {
         "title": "100+ Components",
-        "desc": "SPICE-accurate analog parts plus 48+ wokwi visual components — LEDs, LCDs, ILI9341 TFT, servos, buzzers, ultrasonic sensors, keypads, NeoPixel strips."
+        "desc": "SPICE-accurate analog parts plus 48+ wokwi visual components - LEDs, LCDs, ILI9341 TFT, servos, buzzers, ultrasonic sensors, keypads, NeoPixel strips."
       },
       "instruments": {
         "title": "Live Instruments",
@@ -70,7 +70,7 @@
       },
       "monaco": {
         "title": "Monaco Editor + arduino-cli",
-        "desc": "VS Code-grade C++ editor with multi-file workspace. Local arduino-cli compiles to real .hex / .uf2 / .bin files — no cloud round-trip."
+        "desc": "VS Code-grade C++ editor with multi-file workspace. Local arduino-cli compiles to real .hex / .uf2 / .bin files - no cloud round-trip."
       }
     },
     "support": {
@@ -84,8 +84,8 @@
       "title": "Free, with a commercial option.",
       "subtitle": "AGPLv3 for the open-source release. A commercial license for teams that need to ship Velxio inside closed-source products.",
       "opensource": {
-        "title": "Open source — AGPLv3",
-        "desc": "Free forever for personal use, education, research and self-hosting. Modify, fork and redistribute — your changes stay under AGPLv3 too.",
+        "title": "Open source - AGPLv3",
+        "desc": "Free forever for personal use, education, research and self-hosting. Modify, fork and redistribute - your changes stay under AGPLv3 too.",
         "cta": "View source on GitHub →"
       },
       "commercial": {
@@ -98,7 +98,7 @@
     "ai": {
       "label": "AI agent",
       "title": "Powered by AI agents.",
-      "subtitle": "A multi-step agent runs inside the editor. It reads your canvas, writes code, places parts and wires them up — all driven by natural language. Backed by frontier LLMs auto-routed for cost and reliability.",
+      "subtitle": "A multi-step agent runs inside the editor. It reads your canvas, writes code, places parts and wires them up - all driven by natural language. Backed by frontier LLMs auto-routed for cost and reliability.",
       "cards": {
         "wire": {
           "title": "Drop & wire components",
@@ -106,7 +106,7 @@
         },
         "code": {
           "title": "Generate working sketches",
-          "desc": "Describe what you want the board to do and the agent writes the Arduino / MicroPython code, compiles it, and loads the firmware — no copy-paste from the chat."
+          "desc": "Describe what you want the board to do and the agent writes the Arduino / MicroPython code, compiles it, and loads the firmware - no copy-paste from the chat."
         },
         "debug": {
           "title": "Diagnose live circuits",
@@ -117,7 +117,7 @@
     "pricing": {
       "label": "Pricing",
       "title": "Free to run circuits. Pay for the AI.",
-      "subtitle": "The simulator stays free forever. Plans only raise the AI agent quota — credits roll over each day.",
+      "subtitle": "The simulator stays free forever. Plans only raise the AI agent quota - credits roll over each day.",
       "popular": "Most popular",
       "tiers": {
         "free": {
@@ -159,7 +159,7 @@
   },
   "pricing": {
     "title": "Pricing",
-    "selfHosted": "This Velxio instance is self-hosted from the open-source image — all features are free for everyone using it.",
+    "selfHosted": "This Velxio instance is self-hosted from the open-source image - all features are free for everyone using it.",
     "hostedVersion": "The hosted version at <link>velxio.dev</link> offers an optional Pro tier that helps fund development.",
     "sourceCode": "Source code is <link>MIT-licensed on GitHub</link>."
   },
@@ -233,7 +233,7 @@
         "resetAgentUsageTooltip": "Clear today's agent usage so the user can continue using the agent."
       },
       "confirmResetAgentUsage": "Reset agent quota for \"{{username}}\" (today, UTC)?",
-      "resetAgentUsageDone": "Reset agent quota for {{username}} — freed {{cycles}} cycle(s) across {{rows}} event row(s).",
+      "resetAgentUsageDone": "Reset agent quota for {{username}} - freed {{cycles}} cycle(s) across {{rows}} event row(s).",
       "resetAgentUsageFailed": "Failed to reset agent usage."
     },
     "boards": {
@@ -274,7 +274,7 @@
         "noActivity": "No activity yet in this range.",
         "compilesByFamily": "Compiles by board family ({{days}}d)",
         "diversityTitle": "How many board families per user",
-        "diversitySubtitle": "Pricing signal — multi-board users likely warrant paid tiers.",
+        "diversitySubtitle": "Pricing signal - multi-board users likely warrant paid tiers.",
         "boardCount_one": "{{count}} board",
         "boardCount_other": "{{count}} boards",
         "noDataYet": "No data yet.",
@@ -295,7 +295,7 @@
     },
     "activity": {
       "loadFailed": "Failed to load activity.",
-      "title": "Daily activity — {{username}}",
+      "title": "Daily activity - {{username}}",
       "subtitle": "Per-day, per-project compile and run counts for this user.",
       "noActivity": "No activity in the selected range.",
       "projectCount_one": "{{count}} project",
@@ -333,8 +333,8 @@
   },
   "examples": {
     "heading": "Featured Projects",
-    "subtitle": "Explore and run example projects — organized by board",
-    "searchPlaceholder": "Search examples — try 'esp32 oled', 'blink', 'dht'…",
+    "subtitle": "Explore and run example projects - organized by board",
+    "searchPlaceholder": "Search examples - try 'esp32 oled', 'blink', 'dht'…",
     "searchLabel": "Search examples",
     "clearSearch": "Clear search",
     "clear": "Clear",
@@ -372,7 +372,7 @@
   "starBanner": {
     "ariaLabel": "Star Velxio on GitHub",
     "title": "Enjoying Velxio?",
-    "body": "A star on GitHub helps more developers discover the project — it only takes 2 seconds!",
+    "body": "A star on GitHub helps more developers discover the project - it only takes 2 seconds!",
     "title2": "One quick favor?",
     "body2": "Velxio is free and open-source. A star on GitHub is the simplest way to support it and help more people find the project.",
     "cta": "Star on GitHub",
@@ -415,6 +415,7 @@
       "loading": "Creating account…",
       "submit": "Create account",
       "haveAccount": "Already have an account?",
+      "hasAccount": "Already have an account?",
       "or": "or",
       "errors": {
         "reserved": "That username is reserved.",
@@ -427,21 +428,24 @@
   "quotaModal": {
     "titleFree": "You've hit today's free limit",
     "titlePaid": "You've reached your daily limit",
-    "bodyFree": "Free accounts get {{cap}} AI messages a day. Pro ($15/mo) gives you {{proCap}}/day — {{multiplier}}× the cap. Or wait until your quota resets.",
+    "bodyFree": "Free accounts get {{cap}} AI messages a day. Pro ($15/mo) gives you {{proCap}}/day - {{multiplier}}× the cap. Or wait until your quota resets.",
     "bodyPaid": "Your {{plan}} plan allows {{cap}} messages per day. Upgrade to a higher tier or wait for the reset.",
     "today": "Today",
     "thisMonth": "This month",
     "resets": "Resets",
-    "ctaUpgrade": "Upgrade to Pro — $15/mo",
+    "ctaUpgrade": "Upgrade to Pro - $15/mo",
     "ctaSeePlans": "See plans",
     "ctaWait": "Wait until reset"
   },
   "editor": {
+    "duplicate": {
+      "title": "Duplicate project"
+    },
     "share": {
       "title": "Share project",
       "copy": "Copy",
       "close": "Close",
-      "updateFailed": "Could not update visibility — please try again.",
+      "updateFailed": "Could not update visibility - please try again.",
       "privateWarning": "Private projects are only visible to you and your collaborators.",
       "invitePlaceholder": "Search user by username or email…",
       "invite": "Invite",
@@ -480,7 +484,7 @@
         "publicLabel": "Public",
         "publicHint": "Anyone can find this project on velxio.dev.",
         "unlistedLabel": "Unlisted",
-        "unlistedHint": "Hidden from search and the gallery — only accessible via the share link.",
+        "unlistedHint": "Hidden from search and the gallery - only accessible via the share link.",
         "privateLabel": "Private",
         "privateHint": "Only you can see this project.",
         "public": "Public",
@@ -518,7 +522,7 @@
         "collaboratorsList": "Collaborators will appear here",
         "reconnecting": "Reconnecting…",
         "reconnectFailed": "Failed to reconnect. Retrying…",
-        "offline": "Offline — changes will sync when reconnected"
+        "offline": "Offline - changes will sync when reconnected"
       }
     }
   },
@@ -550,6 +554,9 @@
     "back": "Back",
     "edit": "Edit",
     "manage": "Manage",
+    "remove": "Remove",
+    "createExercise": "Create Exercise",
+    "logout": "Log out",
     "name": "Name",
     "namePlaceholder": "e.g. Physics 101",
     "description": "Description",
@@ -657,6 +664,9 @@
     "myExercises": "My Exercises",
     "mySubmissions": "My Submissions",
     "joinButton": "Join Classroom",
+    "back": "Back",
+    "view": "View",
+    "logout": "Log out",
     "tabs": {
       "myclasses": "My Classes",
       "myexercises": "My Exercises",
@@ -705,6 +715,98 @@
       "feedbackPlaceholder": "Enter feedback for this criterion…",
       "total": "Total"
     }
+  },
+  "exercise": {
+    "unauthorized": "Teacher Access Required",
+    "unauthorizedDesc": "You must be logged in as a teacher to access this page.",
+    "loadError": "Failed to load exercise.",
+    "saveError": "Failed to save exercise.",
+    "rubricSaveError": "Failed to save rubric.",
+    "createTitle": "Create Exercise",
+    "editTitle": "Edit: {{title}}",
+    "loading": "Loading exercise…",
+    "title": "Title",
+    "titlePlaceholder": "e.g. LED Blink Circuit",
+    "typeLabel": "Type",
+    "type": {
+      "code": "Code",
+      "circuit": "Circuit",
+      "hybrid": "Hybrid",
+      "quiz": "Quiz"
+    },
+    "statusLabel": "Status",
+    "status": {
+      "draft": "Draft",
+      "published": "Published",
+      "archived": "Archived"
+    },
+    "maxPoints": "Max Points",
+    "description": "Description",
+    "descriptionPlaceholder": "Describe the exercise…",
+    "instructions": "Instructions",
+    "instructionsPlaceholder": "Detailed instructions for students…",
+    "maxGroupSize": "Max Group Size",
+    "allowGroupSubmission": "Allow Group Submission",
+    "dueDate": "Due Date",
+    "availableFrom": "Available From",
+    "availableUntil": "Available Until",
+    "allowLateSubmission": "Allow Late Submission",
+    "latePenalty": "Late Penalty (%)",
+    "starterProject": "Starter Project",
+    "sections": {
+      "details": "Details",
+      "rubric": "Rubric",
+      "settings": "Settings"
+    },
+    "rubric": "Rubric",
+    "addCriterion": "Add Criterion",
+    "criterion": {
+      "name": "Criterion",
+      "namePlaceholder": "e.g. Code quality",
+      "description": "Description",
+      "descriptionPlaceholder": "What does this criterion assess?",
+      "maxPoints": "Max Points"
+    },
+    "saveRubric": "Save Rubric",
+    "rubricTotal": "Rubric Total",
+    "settingsLabel": "Settings",
+    "settings": {
+      "visibility": "Visibility",
+      "availability": "Availability",
+      "groupWork": "Group Work"
+    }
+  },
+  "submission": {
+    "notFound": "Submission not found.",
+    "loadError": "Failed to load submission.",
+    "saved": "Saved",
+    "saveError": "Failed to save.",
+    "gradedSuccess": "Submission graded successfully.",
+    "gradeError": "Failed to grade.",
+    "returned": "Returned to student",
+    "unauthorized": "Access denied",
+    "unauthorizedDesc": "You are not allowed to access this page.",
+    "loading": "Loading submission…",
+    "exercise": "Exercise",
+    "student": "Student",
+    "status": "Status",
+    "submittedAt": "Submitted",
+    "notSubmitted": "Not submitted yet",
+    "grading": "Grading",
+    "criterion": "Criterion",
+    "maxPoints": "Max Points",
+    "earnedPoints": "Earned Points",
+    "feedback": "Feedback",
+    "feedbackPlaceholder": "Enter feedback for this criterion…",
+    "total": "Total",
+    "overallFeedback": "Overall Feedback",
+    "saveDraft": "Save Draft",
+    "submitGrades": "Submit Grades",
+    "returnToStudent": "Return to Student",
+    "mySubmission": "My Submission",
+    "grade": "Grade",
+    "teacherFeedback": "Teacher Feedback",
+    "detailedGrades": "Detailed Grades"
   },
   "projects": {
     "title": "My Projects",

@@ -353,7 +353,7 @@ export const TeacherDashboardPage: React.FC<TeacherDashboardPageProps> = ({ clas
 
               {activeTab === 'settings' && (
                 <div style={styles.tabContent}>
-                  <h3>{t('teacher.settings')}</h3>
+                  <h3>{t('teacher.tabs.settings')}</h3>
                   <div style={styles.settingsForm}>
                     <div style={styles.formGroup}>
                       <label>{t('teacher.settings.name')}</label>

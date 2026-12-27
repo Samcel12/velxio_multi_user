@@ -6,6 +6,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from pydantic import BaseModel, EmailStr, Field
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
@@ -70,7 +71,10 @@ class ResetPasswordRequest(BaseModel):
 def set_auth_cookies(response: Response, access_token: str, refresh_token: str) -> None:
     """Set authentication cookies."""
     settings = get_settings()
-    is_production = settings.environment == "production"
+    # Secure cookies only when the SPA itself is served over HTTPS; a plain
+    # HTTP LAN deployment must keep them off or the browser silently drops
+    # the session and login looks broken.
+    is_production = settings.frontend_url.startswith("https")
 
     response.set_cookie(
         key="access_token",
@@ -121,11 +125,13 @@ async def register(
             detail="Username already taken",
         )
 
-    # Create user
+    # Bootstrap: the first account on a fresh instance becomes ADMIN so the
+    # deployment is immediately manageable; everyone after is a STUDENT.
+    user_count = (await session.execute(select(func.count()).select_from(User))).scalar() or 0
     user = User(
         email=request.email,
         username=request.username,
-        role=UserRole.STUDENT,
+        role=UserRole.ADMIN if user_count == 0 else UserRole.STUDENT,
     )
     user.set_password(request.password)
 

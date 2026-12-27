@@ -206,7 +206,7 @@ export const ExerciseEditorPage: React.FC<ExerciseEditorPageProps> = ({ classroo
                 </div>
 
                 <div style={styles.formGroup}>
-                  <label>{t('exercise.type')}</label>
+                  <label>{t('exercise.typeLabel')}</label>
                   <select
                     value={formData.type}
                     onChange={e => setFormData(prev => ({ ...prev, type: e.target.value as any }))}
@@ -220,7 +220,7 @@ export const ExerciseEditorPage: React.FC<ExerciseEditorPageProps> = ({ classroo
                 </div>
 
                 <div style={styles.formGroup}>
-                  <label>{t('exercise.status')}</label>
+                  <label>{t('exercise.statusLabel')}</label>
                   <select
                     value={formData.status}
                     onChange={e => setFormData(prev => ({ ...prev, status: e.target.value as any }))}
@@ -444,7 +444,7 @@ export const ExerciseEditorPage: React.FC<ExerciseEditorPageProps> = ({ classroo
 
           {activeSection === 'settings' && (
             <div style={styles.settingsContainer}>
-              <h3>{t('exercise.settings')}</h3>
+              <h3>{t('exercise.settingsLabel')}</h3>
               <div style={styles.settingGroup}>
                 <h4>{t('exercise.settings.visibility')}</h4>
                 <div style={styles.formGroup}>

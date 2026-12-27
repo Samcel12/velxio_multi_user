@@ -1,5 +1,5 @@
 /**
- * CollabProvider — Yjs + WebRTC collaboration provider.
+ * CollabProvider: Yjs + WebRTC collaboration provider.
  *
  * Manages:
  * - Yjs Doc (CRDT document for shared state)
@@ -13,9 +13,10 @@
  *   and destroyed when leaving.
  *
  * Signaling:
- *   Uses y-webrtc's built-in signaling via a public signaling server.
- *   For production, deploy your own signaling server (y-webrtc supports
- *   custom signaling URLs).
+ *   No public default: the yjs.dev and herokuapp signaling servers are
+ *   dead or unreliable. Pass a signaling URL to connect(), or set
+ *   VITE_COLLAB_SIGNALING_URL at build time. Without either, connect()
+ *   is a no-op and collaboration stays inactive.
  */
 
 import * as Y from 'yjs';
@@ -77,6 +78,7 @@ export class CollabProvider {
   private reconnectAttempts = 0;
   private maxReconnectAttempts = 5;
   private reconnectDelay = 2000;
+  private signalingUrl: string | undefined;
 
   // Shared Yjs types for the project
   public readonly codeMap: Y.Map<string>; // fileId -> code content
@@ -122,12 +124,21 @@ export class CollabProvider {
    * Creates the WebrtcProvider with the project room name.
    */
   connect(signalingUrl?: string): void {
+    if (signalingUrl) this.signalingUrl = signalingUrl;
     if (this.provider) return; // Already connected
+
+    // Without a configured signaling server there is nothing to connect
+    // to: stay inactive instead of hammering dead public servers. The
+    // stored URL also serves the auto-reconnect path (handleDisconnect).
+    const url =
+      this.signalingUrl ||
+      (import.meta.env as Record<string, string | undefined>).VITE_COLLAB_SIGNALING_URL;
+    if (!url) return;
 
     const roomName = `velxio-${this.projectId}`;
 
     this.provider = new WebrtcProvider(roomName, this.doc, {
-      signaling: signalingUrl || ['wss://signaling.yjs.dev', 'wss://y-webrtc-signaling.herokuapp.com'],
+      signaling: [url],
       maxConns: 20,
       password: undefined, // Could add room password for private projects
     });

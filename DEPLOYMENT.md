@@ -1,229 +1,117 @@
 # Velxio Multi-User - Deployment Guide
 
-## Prerequisites
+This fork turns Velxio into a multi-user platform: accounts, classrooms,
+exercises, grading and server-side project storage. It ships as a single
+Docker image containing everything: the React frontend (served by nginx),
+the FastAPI backend (uvicorn), arduino-cli, and the ESP-IDF toolchain.
 
-- **Docker** 23+ (BuildKit required)
-- **Docker Compose** 2.0+
-- **4 GB+ RAM** (8 GB recommended for ESP32 compilation)
-- **20 GB+ disk space** (for images, volumes, ccache)
-
-## Quick Start
-
-```bash
-# 1. Clone repository
-git clone https://github.com/Samcel12/velxio_multi_user.git
-cd velxio_multi_user
-
-# 2. Configure environment
-cp .env.example .env
-# Edit .env with your values (REQUIRED: POSTGRES_PASSWORD, SECRET_KEY)
-
-# 3. Install
-./scripts/install.sh
-
-# 4. Access
-# App: http://localhost
-# API: http://localhost/api/docs
-```
+The image is built by GitHub Actions on every push to `master` and published
+as `ghcr.io/samcel12/velxio_multi_user:master` (linux/amd64 and linux/arm64).
 
 ## Architecture
 
+One container, two processes supervised by `/app/entrypoint.sh`:
+
 ```
-┌─────────────┐     ┌─────────────┐
-│   Frontend  │────▶│   Backend   │
-│  (Nginx +   │     │  (FastAPI)  │
-│  React)     │     │             │
-└──────┬──────┘     └──────┬──────┘
-       │                   │
-       ▼                   ▼
-┌─────────────┐     ┌─────────────┐
-│   Redis 7   │     │ PostgreSQL  │
-│  (Sessions, │     │    16       │
-│   Cache)    │     │  (Data)     │
-└─────────────┘     └─────────────┘
+browser -> nginx :80 ->| static React SPA
+                      | /api/* -> uvicorn 127.0.0.1:8001 (FastAPI)
+                      | /api/simulation/ws/ (WebSocket, ESP32 QEMU bridge)
 ```
 
-## Services
+- Database: SQLite file at `/app/data/velxio.db`. Tables are created
+  automatically on startup. There are no migrations to run.
+- JWT signing key: if `SECRET_KEY` is not set, the entrypoint generates one
+  on first boot and persists it in `/app/data/.secret_key`, so logins
+  survive container restarts.
+- Accounts: the first account registered on a fresh database becomes ADMIN,
+  everyone after is a STUDENT.
 
-| Service | Port | Description |
-|---------|------|-------------|
-| Frontend (Nginx) | 80/443 | Static files, API proxy, WebSocket proxy |
-| Backend (FastAPI) | 8001 | REST API, WebSocket, compilation |
-| PostgreSQL | 5432 | Primary database |
-| Redis | 6379 | Sessions, cache, pub/sub |
+## Quick start (Docker)
+
+```bash
+docker run -d --name velxio \
+  -p 3080:80 \
+  -v velxio_data:/app/data \
+  -v velxio_arduino:/root/.arduino15 \
+  -v velxio_libs:/root/Arduino \
+  ghcr.io/samcel12/velxio_multi_user:master
+```
+
+Open `http://localhost:3080`, register, and the first account is the admin.
 
 ## Volumes
 
 | Volume | Purpose |
 |--------|---------|
-| `postgres_data` | Database files |
-| `redis_data` | Redis persistence |
-| `backend_data` | SQLite fallback, uploads, SECRET_KEY |
-| `arduino_data` | arduino-cli config, cores |
-| `arduino_libs` | Library Manager libraries |
-| `ccache_data` | ESP-IDF compilation cache |
-| `velxio_build` | ESP-IDF build directories |
+| `/app/data` | SQLite database and generated SECRET_KEY. Back this up. |
+| `/root/.arduino15` | arduino-cli config, board cores and package indexes |
+| `/root/Arduino` | installed Arduino libraries |
+| `/var/cache/ccache` | ESP-IDF compile cache (optional, speeds up rebuilds) |
+| `/var/lib/velxio-build` | ESP-IDF build directories (optional) |
 
-## Configuration
+Losing `/app/data` loses every account, classroom and project. Everything
+else is recreated by the entrypoint on boot (it reinstalls missing cores).
 
-All configuration via `.env` file (see `.env.example`):
+## Environment variables
 
-### Required
-- `POSTGRES_PASSWORD` - Database password
-- `SECRET_KEY` - JWT signing key (generate: `openssl rand -base64 48`)
+All optional; the defaults work for a LAN deployment.
 
-### Optional
-- `FRONTEND_URL` - CORS origin (default: http://localhost)
-- `SMTP_*` - Email notifications
-- `S3_*` - File upload storage
-- `VELXIO_LICENSE_KEY` - QEMU ESP32 binaries (free at velxio.dev/license/signup)
-- `ENABLE_PRO` - Enable paid features (STM32)
-- `VELXIO_INSTALL_STM32` - Install STM32 core (compile only)
+| Variable | Default | Purpose |
+|----------|---------|---------|
+| `SECRET_KEY` | auto-generated, persisted in `/app/data/.secret_key` | JWT signing. Set it explicitly only if you want tokens to survive a volume wipe. |
+| `DATABASE_URL` | `sqlite+aiosqlite:////app/data/velxio.db` | SQLAlchemy URL. Any async URL works, but SQLite needs zero setup. |
+| `FRONTEND_URL` | `http://localhost:5173` | The URL users type in the browser. Used for CORS, and to decide cookie flags: when it starts with `https`, auth cookies are marked `Secure`. On a plain-HTTP LAN deployment leave the default or set the real `http://...` URL, otherwise the browser silently drops the cookies and login appears to do nothing. |
+| `ENABLE_PRO` / `VELXIO_INSTALL_STM32` | unset | Install the STM32 core at boot (compile only; the image cannot emulate STM32). |
+| `VELXIO_LICENSE_KEY` | unset | Build-time only: unlocks the prebuilt QEMU ESP32 binaries when the image is built. |
+| `VITE_COLLAB_SIGNALING_URL` | unset | Build-time only: WebRTC signaling server for live collaboration. Without it the collaboration feature stays inactive; it never connects to public signaling servers. |
 
-## SSL/HTTPS
+## Deploying on TrueNAS SCALE
 
-### Development (self-signed)
-```bash
-./scripts/install.sh --with-ssl
-```
+Create a custom app (Apps -> Discover -> Install via YAML):
 
-### Production (Let's Encrypt)
-1. Obtain certificates for your domain
-2. Place in `./ssl/cert.pem` and `./ssl/key.pem`
-3. Configure nginx (see `nginx-custom/`)
+- Image: `ghcr.io/samcel12/velxio_multi_user:master`
+- Port: container port 80, host port e.g. 3080
+- Storage: a host path for `/app/data` (for example
+  `/mnt/tank/apps/velxio/data`). Add host paths for `/root/.arduino15` and
+  `/root/Arduino` too if you want board cores and libraries to survive
+  updates.
 
-## Commands
+Updating: the TrueNAS custom app does not re-pull images. After a build
+finishes on GitHub, delete the app and recreate it with the same
+configuration.
 
-```bash
-# Start
-docker compose up -d
+Backing up: stop the app and copy the `/app/data` host path. The whole
+platform state is that one directory.
 
-# Stop
-docker compose down
-
-# View logs
-docker compose logs -f
-
-# View specific service
-docker compose logs -f backend
-
-# Restart single service
-docker compose restart backend
-
-# Update
-./scripts/update.sh
-
-# Backup
-./scripts/backup.sh
-
-# Restore
-./scripts/restore.sh backups/velxio_backup_20260101_120000.tar.gz
-```
-
-## Database Migrations
+## Health and logs
 
 ```bash
-# Run migrations
-docker compose exec backend python -m alembic upgrade head
-
-# Create new migration
-docker compose exec backend python -m alembic revision --autogenerate -m "description"
-
-# Downgrade
-docker compose exec backend python -m alembic downgrade -1
-```
-
-## ESP32 Compilation
-
-The image includes:
-- ESP-IDF 5.5.4 + arduino-esp32 3.3.10
-- QEMU xtensa/riscv32 for simulation
-- ccache enabled (persisted in `ccache_data` volume)
-
-First compile per board: ~5-7 min
-Subsequent compiles: ~30-60 sec (ccache)
-
-## Monitoring
-
-```bash
-# Container health
-docker compose ps
-
-# Resource usage
-docker stats
-
-# Backend health
-curl http://localhost/health
-# or
-curl http://localhost/api/health
+curl http://<host>:<port>/health    # nginx proxies this to the backend
+docker logs -f velxio
 ```
 
 ## Troubleshooting
 
-### Database connection failed
-```bash
-docker compose logs postgres
-# Check POSTGRES_PASSWORD in .env matches
-```
+### Login does nothing / instantly logs out
+`FRONTEND_URL` starts with `https` while the app is served over plain HTTP.
+Auth cookies are then marked `Secure` and the browser drops them. Set
+`FRONTEND_URL` to the real `http://...` URL (or leave the default).
 
-### ESP32 compilation fails
-```bash
-docker compose logs backend
-# Check ccache volume mounted
-docker compose exec backend ccache -s
-```
+### 404 on /api/auth/login after a redeploy
+The image predates the multi-user wiring. Make sure you run the latest
+`master` tag (delete and recreate the app on TrueNAS so it pulls fresh).
 
-### Nginx 502 Bad Gateway
-```bash
-docker compose logs frontend
-# Backend not ready? Check backend health
-curl http://localhost/health
-```
+### First compile is slow or fails
+The entrypoint installs Arduino cores on boot; the first compile can take a
+few minutes while toolchains download. Check `docker logs` for arduino-cli
+progress.
 
-### Permissions on volumes
-```bash
-# Fix if needed
-sudo chown -R 1000:1000 ./data ./arduino_data
-```
-
-## Production Checklist
-
-- [ ] Strong `POSTGRES_PASSWORD` and `SECRET_KEY`
-- [ ] Valid `FRONTEND_URL` with HTTPS domain
-- [ ] Real SSL certificates (not self-signed)
-- [ ] SMTP configured for emails
-- [ ] S3 storage for uploads
-- [ ] `VELXIO_LICENSE_KEY` for QEMU ESP32
-- [ ] Backup schedule configured (cron + `./scripts/backup.sh`)
-- [ ] Monitoring/alerting on `/health`
-- [ ] Resource limits adjusted for your hardware
-- [ ] Firewall: only 80/443 exposed publicly
-
-## Backup Strategy
-
-```bash
-# Daily automated backup (cron)
-0 2 * * * /path/to/velxio/scripts/backup.sh
-
-# Retention: keep last 30 days
-find /path/to/backups -name "velxio_backup_*.tar.gz" -mtime +30 -delete
-```
-
-## Upgrading
-
-```bash
-git pull
-./scripts/update.sh
-```
-
-## Uninstall
-
-```bash
-docker compose down -v  # -v removes volumes (DATA LOSS!)
-```
+### Behind a reverse proxy with HTTPS
+Terminate TLS on your proxy as usual and set `FRONTEND_URL` to the public
+`https://...` URL so cookies become `Secure`. The nginx config already emits
+relative redirects, so nothing else needs changing.
 
 ## Support
 
-- Documentation: https://velxio.dev/docs
 - Issues: https://github.com/Samcel12/velxio_multi_user/issues
-- License: MIT (open source components)
+- Admin tasks: see ADMIN_GUIDE.md

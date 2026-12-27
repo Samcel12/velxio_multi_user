@@ -5,7 +5,7 @@ import './index.css';
 // useTranslation() always resolves against a live instance. Must come
 // before App.
 import './i18n';
-// Side-effect-free on the DOM (index.html already painted the theme) —
+// Side-effect-free on the DOM (index.html already painted the theme);
 // this only subscribes to the OS preference and to sibling velxio.dev tabs.
 import { initTheme } from './lib/theme';
 import { markProExamplesSettled } from './data/examples';
@@ -72,7 +72,7 @@ createRoot(document.getElementById('root')!).render(<App />);
 
 // Tear down the Tauri-only splash now that React has mounted. Wait
 // two animation frames so React's first paint commits before we
-// touch the splash — otherwise users see a black flash between the
+// touch the splash; otherwise users see a black flash between the
 // splash fading and the editor first appearing. Fade via CSS
 // transition for a smoother handoff, then remove the node entirely
 // once the transition finishes.
@@ -108,7 +108,7 @@ if (import.meta.env.VITE_PRO_BUILD) {
   } else {
     import('@pro/index')
       .then((m) => m.mountPro?.())
-      .catch((err) => console.warn('[pro] failed to load overlay:', err))
+      .catch((err) => console.error('[pro] failed to load overlay:', err))
       .finally(markProOverlaySettled);
   }
 } else {
@@ -125,7 +125,7 @@ if (import.meta.env.VITE_DESKTOP) {
 }
 
 // DEV-only: expose the core stores for E2E harnesses (the platform-bugs QA
-// harness drives the STORE paths — property updates, group switches — the
+// harness drives the STORE paths (property updates, group switches) the
 // way the agent tools do, which raw DOM access cannot reach). Guarded by
 // import.meta.env.DEV so production bundles never ship it.
 if (import.meta.env.DEV) {
