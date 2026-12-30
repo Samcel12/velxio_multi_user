@@ -21,6 +21,11 @@ afterEach(() => busRegistry.clear());
 // ─── Polyfill ImageData for Node/Vitest (no browser) ─────────────────────────
 
 beforeAll(() => {
+  // jsdom ships requestAnimationFrame, so VirtualSSD1306.stop() defers the
+  // paint to a frame that never runs inside a synchronous test and the
+  // assertions below never see the pixels. Drop it to force the immediate
+  // flush branch a DOM-less runtime takes.
+  vi.stubGlobal('requestAnimationFrame', undefined);
   if (typeof globalThis.ImageData === 'undefined') {
     class ImageDataPolyfill {
       readonly width: number;
@@ -151,7 +156,7 @@ function sendDataStream(device: any, data: number[]) {
 
 // ─── Tests ────────────────────────────────────────────────────────────────────
 
-describe('SSD1306 — ImageData rendering (syncElement fix)', () => {
+describe('SSD1306 - ImageData rendering (syncElement fix)', () => {
   it('registers ssd1306 in PartSimulationRegistry', () => {
     expect(PartSimulationRegistry.get('ssd1306')).toBeDefined();
   });
@@ -169,7 +174,7 @@ describe('SSD1306 — ImageData rendering (syncElement fix)', () => {
     PartSimulationRegistry.get('ssd1306')!.attachEvents!(el, sim as any, () => null, 'oled');
     const device = sim._devices[0];
 
-    // Simple data write — fill first byte
+    // Simple data write - fill first byte
     sendDataStream(device, [0xff]);
 
     expect(el.redraw).toHaveBeenCalled();
@@ -182,19 +187,19 @@ describe('SSD1306 — ImageData rendering (syncElement fix)', () => {
     const device = sim._devices[0];
     panelOn(device);
 
-    // Set horizontal addressing, col 0–127, page 0–7
+    // Set horizontal addressing, col 0-127, page 0-7
     sendCommandStream(device, [
       0x20,
       0x00, // horizontal addressing mode
       0x21,
       0x00,
-      0x7f, // col 0–127
+      0x7f, // col 0-127
       0x22,
       0x00,
-      0x07, // page 0–7
+      0x07, // page 0-7
     ]);
 
-    // Write 0xFF to column 0 of page 0 → all 8 bits set → rows 0–7, col 0 lit
+    // Write 0xFF to column 0 of page 0 → all 8 bits set → rows 0-7, col 0 lit
     sendDataStream(device, [0xff]);
 
     const px = el.imageData.data; // RGBA
@@ -242,13 +247,13 @@ describe('SSD1306 — ImageData rendering (syncElement fix)', () => {
     panelOn(device);
 
     // Page-addressing setCursor: page 1, column 8 (col high nibble = 0x10,
-    // col low nibble = 0x08). No 0x20 — relies on the power-on page-mode
+    // col low nibble = 0x08). No 0x20 - relies on the power-on page-mode
     // default that Tiny4kOLED / U8g2-page / classic SSD1306 drivers assume.
     sendCommandStream(device, [0xb1, 0x10, 0x08]);
     // TinyWireM flushes its small buffer as distinct 16-byte I2C transactions,
     // so the column pointer MUST persist across separate data streams.
     sendDataStream(device, [0xff, 0x00]); // col 8, 9
-    sendDataStream(device, [0x00, 0xff]); // col 10, 11 — cursor continued
+    sendDataStream(device, [0x00, 0xff]); // col 10, 11 - cursor continued
 
     const px = el.imageData.data;
     const lit = (row: number, col: number) => {
@@ -359,7 +364,7 @@ describe('SSD1306 — ImageData rendering (syncElement fix)', () => {
 
 // ─── The panel commands (item ssd1306cmd, datasheet rev 1.1 section 10) ──────
 
-describe('SSD1306 — what the glass shows', () => {
+describe('SSD1306 - what the glass shows', () => {
   function panel() {
     const el = makeOLEDElement();
     const sim = makeSim();
