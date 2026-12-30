@@ -115,7 +115,11 @@ def test_an_address_no_model_answers_is_reported_not_a_crash(backend_url):
     node = _node_for_the_script()
     run = subprocess.run(
         [node, str(SCRIPT), f'--backend={backend_url}', '--timeout=20'],
-        capture_output=True, text=True, timeout=60)
+        capture_output=True, text=True, timeout=60,
+        # Node always writes UTF-8; text=True alone decodes with the locale
+        # (cp1252 on French Windows) and the reader thread dies mid-stream,
+        # leaving run.stdout None. Python 3.15 defaults to UTF-8, 3.11 does not.
+        encoding='utf-8', errors='replace')
     out = run.stdout + run.stderr
 
     assert 'ReferenceError' not in out, out

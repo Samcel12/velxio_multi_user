@@ -393,6 +393,7 @@ class TestCmakeUnsafeNames(PrecompiledBase):
             self.resolve(['Namer.h'], 'esp32')
         self.assertIn('a;EMBED_TXTFILES;srv.cpp', str(cm.exception))
 
+    @unittest.skipIf(sys.platform == 'win32', 'a double quote is not a legal character in a Windows file name')
     def test_a_quote_and_a_dollar_in_a_source_name_fail_the_build(self):
         for name in ('b" "c.cpp', 'd$ENV{HOME}.cpp'):
             self._lib_with_source(name)

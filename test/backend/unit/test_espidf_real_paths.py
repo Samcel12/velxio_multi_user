@@ -20,7 +20,7 @@ import shutil
 import unittest
 from pathlib import Path
 
-# Force fresh import — bypass any .pyc cache
+# Force fresh import - bypass any .pyc cache
 sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent / 'backend'))
 
 # Delete cached module if already imported so we get the live .py file
@@ -38,7 +38,7 @@ SSD1306_SKETCH_HEADERS = ['Wire.h', 'Adafruit_GFX.h', 'Adafruit_SSD1306.h']
 
 # ── SSD1306 sketch (same as the example) ─────────────────────────────────────
 SSD1306_SKETCH = """\
-// ESP32 — SSD1306 OLED Display (I2C 128×64)
+// ESP32 - SSD1306 OLED Display (I2C 128×64)
 #include <Wire.h>
 #include <Adafruit_GFX.h>
 #include <Adafruit_SSD1306.h>
@@ -71,8 +71,9 @@ def make_compiler_with_real_paths() -> ESPIDFCompiler:
 
 
 @unittest.skipIf(
-    os.environ.get('CI') == 'true',
-    'Requires local Arduino libraries installed on Windows — skipped in CI',
+    os.environ.get('CI') == 'true' or not ARDUINO_LIBS.is_dir(),
+    'Requires local Arduino libraries installed on Windows; also skipped '
+    'in CI and wherever Documents/Arduino/libraries is absent',
 )
 class TestRealPathsSSD1306(unittest.TestCase):
     """
@@ -98,12 +99,12 @@ class TestRealPathsSSD1306(unittest.TestCase):
     def test_prereq_gfx_library_installed(self):
         gfx = ARDUINO_LIBS / 'Adafruit_GFX_Library'
         self.assertTrue(gfx.is_dir(),
-                        'Adafruit_GFX_Library not installed — install via Library Manager')
+                        'Adafruit_GFX_Library not installed - install via Library Manager')
 
     def test_prereq_ssd1306_library_installed(self):
         ssd = ARDUINO_LIBS / 'Adafruit_SSD1306'
         self.assertTrue(ssd.is_dir(),
-                        'Adafruit_SSD1306 not installed — install via Library Manager')
+                        'Adafruit_SSD1306 not installed - install via Library Manager')
 
     def test_prereq_gfx_header_exists(self):
         h = ARDUINO_LIBS / 'Adafruit_GFX_Library' / 'Adafruit_GFX.h'
@@ -121,7 +122,7 @@ class TestRealPathsSSD1306(unittest.TestCase):
         source = inspect.getsource(ESPIDFCompiler._resolve_library_components)
         self.assertIn('user_libs_all', source,
                       'STALE CODE: _resolve_library_components does not contain '
-                      '"user_libs_all" — the old bytecode (.pyc) is being used. '
+                      '"user_libs_all" - the old bytecode (.pyc) is being used. '
                       'Kill uvicorn, delete __pycache__, restart.')
 
     def test_module_file_path(self):
@@ -137,7 +138,7 @@ class TestRealPathsSSD1306(unittest.TestCase):
         result = self.comp._detect_external_includes(SSD1306_SKETCH)
         print(f'\n[diag] _detect_external_includes → {result}')
         self.assertIn('Adafruit_GFX.h', result,
-                      'Adafruit_GFX.h not detected — it was silently skipped')
+                      'Adafruit_GFX.h not detected - it was silently skipped')
         self.assertIn('Adafruit_SSD1306.h', result)
         self.assertIn('Wire.h', result)
 
@@ -202,10 +203,10 @@ class TestRealPathsSSD1306(unittest.TestCase):
         print(f'[diag] separate Adafruit_GFX_Library/Adafruit_GFX.h exists: {gfx_separate.exists()}')
 
         self.assertTrue(gfx_in_all.exists(),
-                        'Adafruit_GFX.h NOT in user_libs_all — '
+                        'Adafruit_GFX.h NOT in user_libs_all - '
                         'when Adafruit_SSD1306.cpp compiles it cannot find it')
         self.assertFalse(gfx_separate.exists(),
-                         'Separate Adafruit_GFX_Library/ dir found — OLD CODE IS RUNNING')
+                         'Separate Adafruit_GFX_Library/ dir found - OLD CODE IS RUNNING')
 
     def test_cmake_lists_both_cpp_files(self):
         """user_libs_all/CMakeLists.txt must list Adafruit_GFX.cpp and Adafruit_SSD1306.cpp."""
@@ -220,7 +221,7 @@ class TestRealPathsSSD1306(unittest.TestCase):
 
         cmake_path = self.user_libs / 'user_libs_all' / 'CMakeLists.txt'
         if not cmake_path.exists():
-            self.fail('user_libs_all/CMakeLists.txt does not exist — no component was created')
+            self.fail('user_libs_all/CMakeLists.txt does not exist - no component was created')
 
         cmake_text = cmake_path.read_text(encoding='utf-8')
         print(f'\n[diag] user_libs_all/CMakeLists.txt:\n{cmake_text}')

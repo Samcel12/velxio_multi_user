@@ -230,6 +230,7 @@ class NicePreexecTests(unittest.TestCase):
         self.assertIsNone(ec._nice_preexec(None))
         self.assertIsNone(ec._nice_preexec(0))
 
+    @unittest.skipIf(os.name == 'nt', 'os.nice is POSIX-only; the preexec hook is None on Windows by design')
     def test_positive_nice_yields_a_callable(self):
         fn = ec._nice_preexec(10)
         self.assertTrue(callable(fn))
