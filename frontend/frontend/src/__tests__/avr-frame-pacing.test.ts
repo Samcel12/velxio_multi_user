@@ -1,3 +1,5 @@
+// @vitest-environment node
+
 /**
  * The Uno's frame loop is paced by CPU cycles, not by instructions
  * (velxio/velxio-prod#139).

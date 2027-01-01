@@ -21,47 +21,31 @@ const mockEditor = {
   getAction: vi.fn(() => ({ run: vi.fn() })),
 };
 
-vi.mock('yjs', () => {
-  const mockText = {
-    length: 0,
-    delete: vi.fn(),
-    insert: vi.fn(),
-    toString: vi.fn(() => ''),
-    on: vi.fn(),
-  };
-  const mockDoc = {
-    getMap: vi.fn(() => new Map()),
-    getArray: vi.fn(() => []),
-    on: vi.fn(),
-    destroy: vi.fn(),
-  };
-  return {
-    Doc: vi.fn(() => mockDoc),
-    Text: vi.fn(() => mockText),
-  };
-});
+// yjs is NOT mocked here: it is plain offline JS and the tests below need
+// a real Y.Doc. Only the network edges are stubbed; nothing connects.
 
 vi.mock('y-webrtc', () => ({
-  WebrtcProvider: vi.fn(() => ({
-    on: vi.fn(),
-    destroy: vi.fn(),
-    getPeers: vi.fn(() => new Map()),
-  })),
+  WebrtcProvider: class {
+    on() {}
+    destroy() {}
+    getPeers() { return new Map(); }
+  },
 }));
 
 vi.mock('y-protocols/awareness.js', () => ({
-  Awareness: vi.fn(() => ({
-    setLocalState: vi.fn(),
-    getStates: vi.fn(() => new Map()),
-    on: vi.fn(),
-    clientID: 1,
-  })),
+  Awareness: class {
+    clientID = 1;
+    setLocalState() {}
+    getLocalState() { return null; }
+    getStates() { return new Map(); }
+    on() {}
+  },
 }));
 
 vi.mock('y-monaco', () => ({
-  MonacoBinding: vi.fn(() => ({
-    destroy: vi.fn(),
-  })),
+  MonacoBinding: class {
+    destroy() {}
+  },
 }));
 
 describe('MonacoCollab', () => {
@@ -96,13 +80,13 @@ describe('MonacoCollab', () => {
       enabled: true,
     };
 
-    const collab = new (await import('../lib/collaboration/MonacoCollab')).MonacoCollab(options);
+    const collab = new MonacoCollab(options);
     expect(collab).toBeDefined();
     collab.dispose();
   });
 
   it('gets Y.Text for file', () => {
-    const collab = new (await import('../lib/collaboration/MonacoCollab')).MonacoCollab({
+    const collab = new MonacoCollab({
       fileId: 'sketch.ino',
       editor: mockEditor as any,
       provider: mockProvider,
@@ -114,7 +98,7 @@ describe('MonacoCollab', () => {
   });
 
   it('enables and disables collaboration', () => {
-    const collab = new (await import('../lib/collaboration/MonacoCollab')).MonacoCollab({
+    const collab = new MonacoCollab({
       fileId: 'sketch.ino',
       editor: mockEditor as any,
       provider: mockProvider,
@@ -126,7 +110,7 @@ describe('MonacoCollab', () => {
   });
 
   it('disposes properly', () => {
-    const collab = new (await import('../lib/collaboration/MonacoCollab')).MonacoCollab({
+    const collab = new MonacoCollab({
       fileId: 'sketch.ino',
       editor: mockEditor as any,
       provider: mockProvider,

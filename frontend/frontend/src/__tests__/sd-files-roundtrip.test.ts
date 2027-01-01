@@ -4,8 +4,8 @@
  *
  * They did not survive a save. `serialisableBoard` wrote a board's
  * boardOptions and its SPIFFS uploads into boards_json and left sdFiles out,
- * `buildLoadPayload` had nothing to read back, and loadProjectState — which
- * recreates every board and then re-applies a whitelist of fields — did not
+ * `buildLoadPayload` had nothing to read back, and loadProjectState - which
+ * recreates every board and then re-applies a whitelist of fields - did not
  * list them either. So a project saved with a file on its card reopened with
  * an empty one, and the sketch that reads that file found nothing. The .vlx
  * path serialised them all along and lost them on the same restore.
@@ -13,11 +13,18 @@
  * Uploads are the user's input, like the SPIFFS files beside them, not derived
  * data like compiledProgram (which is deliberately not persisted).
  */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { buildSavePayload } from '../utils/projectPayload';
 import { buildLoadPayload } from '../pages/ProjectByIdPage';
 import { useSimulatorStore } from '../store/useSimulatorStore';
 import type { BoardInstance } from '../types/board';
+
+// CodeEditor (via ProjectByIdPage -> EditorPage) statically imports MonacoCollab,
+// whose y-monaco dependency loads monaco-editor ESM with .css imports that Node
+// cannot execute. This test never touches collaboration; stub the edge module.
+vi.mock('y-monaco', () => ({
+  MonacoBinding: vi.fn(() => ({ destroy: vi.fn() })),
+}));
 
 const board = (over: Partial<BoardInstance> = {}): BoardInstance =>
   ({

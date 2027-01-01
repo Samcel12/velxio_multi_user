@@ -1,3 +1,5 @@
+// @vitest-environment node
+
 /**
  * Where an online-only board card sends a self-hosted user (issue #380).
  *

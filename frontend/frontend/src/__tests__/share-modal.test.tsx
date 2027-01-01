@@ -1,17 +1,21 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import '@testing-library/jest-dom';
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ShareModal } from '../components/layout/ShareModal';
 import { useProjectStore } from '../store/useProjectStore';
 import * as projectService from '../services/projectService';
 import * as authService from '../services/authService';
-import { useMessageDialogStore } from '../store/useMessageDialogStore';
+import { showConfirmDialog } from '../store/useMessageDialogStore';
 
 // Mock dependencies
 vi.mock('../store/useProjectStore');
 vi.mock('../services/projectService');
 vi.mock('../services/authService');
-vi.mock('../store/useMessageDialogStore');
+vi.mock('../store/useMessageDialogStore', () => ({
+  showMessageDialog: vi.fn(),
+  showConfirmDialog: vi.fn().mockResolvedValue(true),
+}));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string, opts?: Record<string, string>) => {
@@ -87,6 +91,7 @@ const mockProject = {
   is_public: true,
   visibility: 'public' as const,
   board_type: 'arduino:avr:uno',
+  owner_id: 'testuser',
   owner_username: 'testuser',
   created_at: '2024-01-01T00:00:00Z',
   updated_at: '2024-01-01T00:00:00Z',
@@ -102,7 +107,7 @@ const mockCollaborators = [
   {
     id: 'collab-1',
     project_id: 'project-123',
-    user_id: 'user-456',
+    user_id: '456',
     permission: 'read' as const,
     invited_by: 'testuser',
     accepted_at: '2024-01-01T00:00:00Z',
@@ -110,6 +115,24 @@ const mockCollaborators = [
   },
   {
     id: 'collab-2',
+    project_id: 'project-123',
+    user_id: 'user-789',
+    permission: 'write' as const,
+    invited_by: 'testuser',
+    accepted_at: '2024-01-01T00:00:00Z',
+    created_at: '2024-01-01T00:00:00Z',
+  },
+  {
+    id: 'collab-3',
+    project_id: 'project-123',
+    user_id: 'user-abc',
+    permission: 'admin' as const,
+    invited_by: 'testuser',
+    accepted_at: '2024-01-01T00:00:00Z',
+    created_at: '2024-01-01T00:00:00Z',
+  },
+  {
+    id: 'collab-4',
     project_id: 'project-123',
     user_id: 'testuser',
     permission: 'admin' as const,
@@ -121,10 +144,13 @@ const mockCollaborators = [
 
 describe('ShareModal', () => {
   const onClose = vi.fn();
+  // jsdom serves the suite from a ported origin; derive the link instead of
+  // hardcoding a bare localhost URL.
+  const shareLink = `${window.location.origin}/project/project-123`;
 
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.useFakeTimers();
+    vi.useFakeTimers({ shouldAdvanceTime: true });
 
     (useProjectStore as any).mockImplementation((selector: any) =>
       selector({
@@ -143,22 +169,6 @@ describe('ShareModal', () => {
       { id: 'user-789', username: 'newuser', email: 'new@example.com' },
     ]);
 
-    (useMessageDialogStore as any).mockImplementation((selector: any) =>
-      selector({
-        show: vi.fn(),
-        confirm: vi.fn().mockResolvedValue(true),
-        close: vi.fn(),
-        open: false,
-        mode: 'alert',
-        kind: 'info',
-        title: null,
-        message: '',
-        confirmLabel: 'OK',
-        cancelLabel: 'Cancel',
-        danger: false,
-        resolve: null,
-      })
-    );
   });
 
   afterEach(() => {
@@ -183,7 +193,7 @@ describe('ShareModal', () => {
   it('shows share link with copy button', () => {
     render(<ShareModal onClose={onClose} />);
 
-    expect(screen.getByDisplayValue('http://localhost/project/project-123')).toBeInTheDocument();
+    expect(screen.getByDisplayValue(shareLink)).toBeInTheDocument();
     expect(screen.getByText('Copy')).toBeInTheDocument();
   });
 
@@ -192,7 +202,7 @@ describe('ShareModal', () => {
 
     await userEvent.click(screen.getByText('Copy'));
 
-    expect(navigator.clipboard.writeText).toHaveBeenCalledWith('http://localhost/project/project-123');
+    expect(navigator.clipboard.writeText).toHaveBeenCalledWith(shareLink);
   });
 
   it('loads collaborators on mount', async () => {
@@ -203,7 +213,8 @@ describe('ShareModal', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText('Owner')).toBeInTheDocument();
+      // The owner row renders the name AND the badge, both reading 'Owner'.
+      expect(screen.getAllByText('Owner').length).toBeGreaterThan(0);
       expect(screen.getByText('User 456')).toBeInTheDocument();
     });
   });
@@ -237,24 +248,6 @@ describe('ShareModal', () => {
   });
 
   it('removes collaborator after confirmation', async () => {
-    const confirmMock = vi.fn().mockResolvedValue(true);
-    (useMessageDialogStore as any).mockImplementation((selector: any) =>
-      selector({
-        show: vi.fn(),
-        confirm: confirmMock,
-        close: vi.fn(),
-        open: false,
-        mode: 'alert',
-        kind: 'info',
-        title: null,
-        message: '',
-        confirmLabel: 'OK',
-        cancelLabel: 'Cancel',
-        danger: false,
-        resolve: null,
-      })
-    );
-
     render(<ShareModal onClose={onClose} />);
 
     await waitFor(() => {
@@ -265,14 +258,14 @@ describe('ShareModal', () => {
     await userEvent.click(removeButtons[0]);
 
     await waitFor(() => {
-      expect(confirmMock).toHaveBeenCalledWith(
-        'Remove "User 456"? They will lose access to this project.',
+      expect(showConfirmDialog).toHaveBeenCalledWith(
+        'Remove User 456?',
         expect.objectContaining({ danger: true })
       );
     });
 
     await waitFor(() => {
-      expect(projectService.removeCollaborator).toHaveBeenCalledWith('project-123', 'user-456');
+      expect(projectService.removeCollaborator).toHaveBeenCalledWith('project-123', '456');
     });
   });
 

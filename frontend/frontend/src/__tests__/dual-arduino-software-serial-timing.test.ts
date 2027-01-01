@@ -1,3 +1,5 @@
+// @vitest-environment node
+
 /**
  * Two REAL AVR boards talking SoftwareSerial across a wire (#397).
  *

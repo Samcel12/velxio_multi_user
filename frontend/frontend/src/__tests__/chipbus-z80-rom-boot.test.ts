@@ -1,3 +1,5 @@
+// @vitest-environment node
+
 /**
  * Phase 0-2 LIVE end-to-end proof on a REAL CPU (project/multichip-bus/).
  *
@@ -9,7 +11,7 @@
  *     (Phase 1 drive resolution);
  *   - read the data bus IN THE SAME tickTimers step and get the settled byte
  *     (Phase 2 settle-before-read);
- * fetch C3,06,00 (the JP + target), jump, fetch 76 at 0x0006, and HALT — which
+ * fetch C3,06,00 (the JP + target), jump, fetch 76 at 0x0006, and HALT - which
  * drives HALT low. Observing HALT go low is the proof the whole bus works.
  *
  * Fixtures compiled with wasi-sdk (see test_intel/scripts/compile-chip.sh flags);
@@ -77,7 +79,7 @@ function wiresFor(chipId: string, pins: string[]): Map<string, number> {
   return new Map(pins.map((p) => [p, pinKey(chipId, p)] as [string, number]));
 }
 
-describe.skipIf(!haveFixtures)('chipbus Phase 0-2 — a real Z80 boots from a ROM over the bus', () => {
+describe.skipIf(!haveFixtures)('chipbus Phase 0-2 - a real Z80 boots from a ROM over the bus', () => {
   beforeEach(() => {
     setChipBusEnabledForTest(true);
     resetChipNetIndexForTest();
@@ -113,7 +115,7 @@ describe.skipIf(!haveFixtures)('chipbus Phase 0-2 — a real Z80 boots from a RO
     pm.triggerPinChange(pinKey('z80', 'WAIT'), true);
     pm.triggerPinChange(pinKey('z80', 'RESET'), true);
 
-    // Run the 4 MHz pseudo-clock (250 ns period) for ~200 ticks — far more than
+    // Run the 4 MHz pseudo-clock (250 ns period) for ~200 ticks - far more than
     // the 2 instructions to reach HALT.
     z80.tickTimers(50_000n);
 

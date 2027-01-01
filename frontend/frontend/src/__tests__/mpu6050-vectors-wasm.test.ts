@@ -1,3 +1,5 @@
+// @vitest-environment node
+
 /**
  * The compiled MPU-6050 (simulation/buses/models/mpu6050.c) against the bus
  * vectors the hand-written copies replay: test/fixtures/i2c-vectors/mpu6050.json.
@@ -133,7 +135,10 @@ describe('mpu6050.wasm: the artifact', () => {
     const manifest = JSON.parse(readFileSync(models('manifest.json'), 'utf-8'));
     const sha = (p: string) =>
       createHash('sha256')
-        .update(readFileSync(models(p)))
+        .update(
+        // git on Windows checks the .c out as CRLF; hash the LF copy the
+        // wasm was actually built from so the manifest matches everywhere.
+        readFileSync(models(p), 'utf-8').replace(/\r\n/g, '\n'))
         .digest('hex');
     expect(manifest.mpu6050.sourceSha256).toBe(sha('mpu6050.c'));
     expect(manifest.mpu6050.includeSha256).toEqual({ 'i2c_host.h': sha('i2c_host.h') });

@@ -1,10 +1,9 @@
 /**
- * Collaboration module — Yjs + WebRTC real-time collaboration.
+ * Collaboration module - Yjs + WebRTC real-time collaboration.
  *
  * Exports:
  * - CollabProvider: Core provider managing Yjs Doc, WebRTC, Awareness
  * - useCollaboration: React hook for easy integration
- * - MonacoCollab: Monaco Editor binding
  * - CircuitCollab: Circuit Canvas binding
  */
 
@@ -30,13 +29,10 @@ export {
   type CollabContextValue,
 } from './CollabContext';
 
-export {
-  MonacoCollab,
-  createMonacoCollab,
-  getMonacoCollab,
-  destroyMonacoCollab,
-  type MonacoCollabOptions,
-} from './MonacoCollab';
+// MonacoCollab is deliberately not re-exported here: importing it pulls
+// y-monaco, which loads monaco-editor ESM (and its .css files) into every
+// consumer of this barrel. Import it directly where the editor mounts
+// (src/components/editor/CodeEditor.tsx).
 
 export {
   CircuitCollab,

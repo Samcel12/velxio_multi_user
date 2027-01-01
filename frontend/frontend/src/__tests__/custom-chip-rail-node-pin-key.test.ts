@@ -1,3 +1,5 @@
+// @vitest-environment node
+
 /**
  * A custom-chip pin whose node reaches a rail only through a resistor (an
  * input with a pull-down, no board pin on it) gets its own synthetic pin.

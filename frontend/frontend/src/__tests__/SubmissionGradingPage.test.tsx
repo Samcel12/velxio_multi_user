@@ -1,4 +1,23 @@
+// These tests render outside any CollabProviderWrapper; the real hook would
+// throw at first render. None of them exercise collaboration.
+vi.mock('../lib/collaboration/CollabContext', () => ({
+  CollabProviderWrapper: ({ children }: { children?: unknown }) => children,
+  useCollabContext: () => ({
+    provider: null,
+    state: { connected: false, synced: false },
+    connect: () => undefined,
+    disconnect: () => undefined,
+    updateCursor: () => undefined,
+    updateSelection: () => undefined,
+    clearCursor: () => undefined,
+    getRemoteCursors: () => [],
+    getRemoteUsers: () => [],
+    isConnected: false,
+  }),
+}));
+
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import '@testing-library/jest-dom';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { SubmissionGradingPage } from '../pages/SubmissionGradingPage';
@@ -6,8 +25,10 @@ import { useAuthStore } from '../store/useAuthStore';
 import * as classroomService from '../services/classroomService';
 
 // Mock dependencies
+const mockNavigate = vi.fn();
+
 vi.mock('react-router-dom', () => ({
-  useNavigate: () => vi.fn(),
+  useNavigate: () => mockNavigate,
   useParams: () => ({ classroomId: 'c1', exerciseId: 'ex1', submissionId: 's1' }),
 }));
 
@@ -137,15 +158,14 @@ const mockGradedSubmission = {
 };
 
 describe('SubmissionGradingPage', () => {
-  const navigate = vi.fn();
+  const navigate = mockNavigate;
 
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.useFakeTimers();
+    // shouldAdvanceTime keeps waitFor/userEvent ticking on fake timers
+    vi.useFakeTimers({ shouldAdvanceTime: true });
 
-    (useAuthStore as any).mockImplementation((selector: any) =>
-      selector({ user: mockTeacherUser })
-    );
+    (useAuthStore as any).mockImplementation(() => ({ user: mockTeacherUser }));
 
     (classroomService.getSubmissions as any).mockResolvedValue([mockSubmission]);
     (classroomService.getMySubmission as any).mockResolvedValue(mockSubmission);
@@ -158,9 +178,7 @@ describe('SubmissionGradingPage', () => {
   });
 
   it('renders unauthorized for non-teacher/non-student users', () => {
-    (useAuthStore as any).mockImplementation((selector: any) =>
-      selector({ user: { ...mockTeacherUser, role: 'admin' } })
-    );
+    (useAuthStore as any).mockImplementation(() => ({ user: { ...mockTeacherUser, role: 'admin' } }));
 
     render(<SubmissionGradingPage classroomId="c1" exerciseId="ex1" submissionId="s1" />);
 
@@ -171,7 +189,8 @@ describe('SubmissionGradingPage', () => {
   it('renders loading state initially', () => {
     render(<SubmissionGradingPage classroomId="c1" exerciseId="ex1" submissionId="s1" />);
 
-    expect(screen.getByText('Loading...')).toBeInTheDocument();
+    // Both the page title and the body render the loading text.
+    expect(screen.getAllByText('Loading...').length).toBeGreaterThan(0);
   });
 
   it('loads submission on mount for teacher', async () => {
@@ -202,7 +221,8 @@ describe('SubmissionGradingPage', () => {
     await waitFor(() => {
       expect(screen.getByText('Code Quality')).toBeInTheDocument();
       expect(screen.getByText('Functionality')).toBeInTheDocument();
-      expect(screen.getByDisplayValue('50')).toBeInTheDocument(); // max points
+      // Max points render as plain table cells, one per criterion.
+      expect(screen.getAllByText('50')).toHaveLength(2);
     });
   });
 
@@ -219,7 +239,7 @@ describe('SubmissionGradingPage', () => {
     await userEvent.clear(earnedInputs[0]);
     await userEvent.type(earnedInputs[0], '40');
 
-    expect(earnedInputs[0]).toHaveValue('40');
+    expect(earnedInputs[0]).toHaveValue(40);
   });
 
   it('allows teacher to enter feedback per criterion', async () => {
@@ -227,7 +247,8 @@ describe('SubmissionGradingPage', () => {
 
     await waitFor(() => {
       const feedbackInputs = screen.getAllByPlaceholderText('Enter feedback...');
-      expect(feedbackInputs.length).toBe(2);
+      // 2 criteria inputs + the overall feedback textarea share it.
+      expect(feedbackInputs.length).toBe(3);
     });
 
     await userEvent.type(screen.getAllByPlaceholderText('Enter feedback...')[0], 'Good structure');
@@ -239,12 +260,15 @@ describe('SubmissionGradingPage', () => {
     render(<SubmissionGradingPage classroomId="c1" exerciseId="ex1" submissionId="s1" />);
 
     await waitFor(() => {
-      expect(screen.getByText('Total:')).toBeInTheDocument();
+      expect(screen.getByText('Total')).toBeInTheDocument();
     });
 
-    // Total should initially be 0
-    const totalInput = screen.getByDisplayValue('0');
-    expect(totalInput).toHaveValue('0');
+    // Typing an earned score updates the total input (the last spinbutton);
+    // it starts empty because the submission has no total_points yet.
+    const earnedInputs = screen.getAllByDisplayValue('0');
+    await userEvent.type(earnedInputs[0], '40');
+    const spinbuttons = screen.getAllByRole('spinbutton');
+    expect(spinbuttons[spinbuttons.length - 1]).toHaveValue(40);
   });
 
   it('saves draft when save draft button clicked', async () => {
@@ -316,25 +340,22 @@ describe('SubmissionGradingPage', () => {
   });
 
   it('shows student view for student user', async () => {
-    (useAuthStore as any).mockImplementation((selector: any) =>
-      selector({ user: mockStudentUser })
-    );
+    (useAuthStore as any).mockImplementation(() => ({ user: mockStudentUser }));
     (classroomService.getMySubmission as any).mockResolvedValue(mockGradedSubmission);
 
     render(<SubmissionGradingPage classroomId="c1" exerciseId="ex1" submissionId="s1" />);
 
     await waitFor(() => {
       expect(screen.getByText('My Submission')).toBeInTheDocument();
-      expect(screen.getByText('Graded')).toBeInTheDocument();
+      // 'Graded' shows in the status badge and once more in the grades section.
+      expect(screen.getAllByText('Graded').length).toBeGreaterThan(0);
       expect(screen.getByText('85 / 100')).toBeInTheDocument();
       expect(screen.getByText('Good work!')).toBeInTheDocument();
     });
   });
 
   it('shows detailed grades for student', async () => {
-    (useAuthStore as any).mockImplementation((selector: any) =>
-      selector({ user: mockStudentUser })
-    );
+    (useAuthStore as any).mockImplementation(() => ({ user: mockStudentUser }));
     (classroomService.getMySubmission as any).mockResolvedValue(mockGradedSubmission);
 
     render(<SubmissionGradingPage classroomId="c1" exerciseId="ex1" submissionId="s1" />);

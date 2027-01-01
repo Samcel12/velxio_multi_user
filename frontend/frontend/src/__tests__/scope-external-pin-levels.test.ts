@@ -1,14 +1,16 @@
+// @vitest-environment node
+
 /**
  * The oscilloscope has to show the levels the CIRCUIT puts on a pin, not only
  * the ones the sketch drives.
  *
  * Reported by a user on an Uno: a pushbutton to GND on D12 with
- * `pinMode(12, INPUT_PULLUP)`. The sketch reacted to every press — D13's LED
- * toggled — while a scope channel on D12 sat at HIGH through all of it, on
+ * `pinMode(12, INPUT_PULLUP)`. The sketch reacted to every press - D13's LED
+ * toggled - while a scope channel on D12 sat at HIGH through all of it, on
  * every trigger mode. The cause is one seam wide: `onPinChangeWithTime`, the
  * scope's digital source, is fired from avr8js's port listeners, and those
- * fire on PORT/DDR writes. `AVRIOPort.setPin` — the door every external level
- * comes through — moves the PIN register and notifies nobody, so the scope
+ * fire on PORT/DDR writes. `AVRIOPort.setPin` - the door every external level
+ * comes through - moves the PIN register and notifies nobody, so the scope
  * kept redrawing the level the last PORT write implied: the pull-up's HIGH.
  *
  * Same seam on the RP2040: `GPIOPin.setInputValue` notifies nobody either,
@@ -58,7 +60,7 @@ describe('external pin levels reach the oscilloscope', () => {
     const seen = on(12).slice(before);
     expect(seen.map((s) => s.state)).toEqual([false, true]);
     // Timestamps come off the CPU cycle counter, like every other sample on
-    // this channel — a wall-clock stamp would land the edge nowhere near the
+    // this channel - a wall-clock stamp would land the edge nowhere near the
     // driven ones around it.
     expect(seen[0].timeMs).toBeGreaterThan(0);
   });
@@ -93,7 +95,7 @@ describe('external pin levels reach the oscilloscope', () => {
     const samples: Sample[] = [];
     sim.onPinChangeWithTime = (pin, state, timeMs) => samples.push({ pin, state, timeMs });
     // GP16 is untouched by the blink fixture: a plain input, which is exactly
-    // the pin that used to report nothing at all — rp2040js hands its listener
+    // the pin that used to report nothing at all - rp2040js hands its listener
     // a pull state, never a level.
     sim.setPinState(16, true);
     sim.setPinState(16, false);
@@ -131,7 +133,7 @@ describe('ExternalPinScopeFeed', () => {
     const { f, seen, sink } = feed();
     f.emit(sink, 3, true);
     f.reset();
-    f.emit(null, 3, false); // no scope open — must not throw, and must not lie
+    f.emit(null, 3, false); // no scope open - must not throw, and must not lie
     f.emit(sink, 3, false);
     expect(seen.map((s) => s.state)).toEqual([true]);
   });

@@ -17,7 +17,8 @@ import {
   registerCodeFormatters,
   setFormatterMessages,
 } from './codeFormatters';
-import { createMonacoCollab, destroyMonacoCollab, useCollabContext } from '../../lib/collaboration';
+import { useCollabContext } from '../../lib/collaboration/CollabContext';
+import { createMonacoCollab, destroyMonacoCollab } from '../../lib/collaboration/MonacoCollab';
 
 function getLanguage(filename: string): string {
   const ext = filename.split('.').pop()?.toLowerCase() ?? '';
@@ -186,7 +187,7 @@ export const CodeEditor = () => {
         value={activeFile?.content ?? ''}
         // A model path (unique per group+file) lets Monaco's JSON language
         // service match chip.json against the schema registered below. Only
-        // set for chip manifests — other files keep the default in-memory
+        // set for chip manifests - other files keep the default in-memory
         // model so nothing else changes behaviour.
         {...(activeFile && activeFile.name.endsWith('chip.json')
           ? { path: `velxio-ws/${useEditorStore.getState().activeGroupId}/${activeFile.name}` }

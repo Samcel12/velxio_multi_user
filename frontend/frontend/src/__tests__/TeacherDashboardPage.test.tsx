@@ -1,3 +1,21 @@
+// These tests render outside any CollabProviderWrapper; the real hook would
+// throw at first render. None of them exercise collaboration.
+vi.mock('../lib/collaboration/CollabContext', () => ({
+  CollabProviderWrapper: ({ children }: { children?: unknown }) => children,
+  useCollabContext: () => ({
+    provider: null,
+    state: { connected: false, synced: false },
+    connect: () => undefined,
+    disconnect: () => undefined,
+    updateCursor: () => undefined,
+    updateSelection: () => undefined,
+    clearCursor: () => undefined,
+    getRemoteCursors: () => [],
+    getRemoteUsers: () => [],
+    isConnected: false,
+  }),
+}));
+
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';

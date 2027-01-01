@@ -1,3 +1,5 @@
+// @vitest-environment node
+
 /**
  * The compiled clocks (simulation/buses/models/ds1307.c and ds3231.c, on
  * rtc.h) against the bus vectors the hand-written copies replay:
@@ -128,7 +130,10 @@ for (const c of CHIPS) {
   describe(`${c.name}.wasm: the artifact`, () => {
     it('was built from the sources next to it (buses/models/build.sh)', () => {
       const manifest = JSON.parse(readFileSync(models('manifest.json'), 'utf-8'));
-      const sha = (p: string) => createHash('sha256').update(readFileSync(models(p))).digest('hex');
+      const sha = (p: string) => createHash('sha256').update(
+        // git on Windows checks the .c out as CRLF; hash the LF copy the
+        // wasm was actually built from so the manifest matches everywhere.
+        readFileSync(models(p), 'utf-8').replace(/\r\n/g, '\n')).digest('hex');
       expect(manifest[c.name].sourceSha256).toBe(sha(`${c.name}.c`));
       expect(manifest[c.name].includeSha256).toEqual({
         'i2c_host.h': sha('i2c_host.h'),

@@ -2,44 +2,26 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { createCircuitCollab, destroyCircuitCollab, CircuitCollab, type CircuitComponent, type CircuitWire, type CircuitBoard } from '../lib/collaboration/CircuitCollab';
 import { createCollabProvider, destroyCollabProvider, type CollabUser, type CollabProvider } from '../lib/collaboration/CollabProvider';
 
-vi.mock('yjs', () => {
-  const mockArray = {
-    length: 0,
-    push: vi.fn(),
-    delete: vi.fn(),
-    insert: vi.fn(),
-    get: vi.fn(),
-    forEach: vi.fn(),
-    observe: vi.fn(),
-    toJSON: vi.fn(() => []),
-  };
-  const mockDoc = {
-    getMap: vi.fn(() => new Map()),
-    getArray: vi.fn(() => mockArray),
-    on: vi.fn(),
-    destroy: vi.fn(),
-  };
-  return {
-    Doc: vi.fn(() => mockDoc),
-    Text: vi.fn(),
-  };
-});
+// yjs is NOT mocked here: it is plain offline JS and the state assertions
+// below need a real Y.Doc. Only the network edges (y-webrtc, awareness)
+// are stubbed; nothing in this file ever calls connect().
 
 vi.mock('y-webrtc', () => ({
-  WebrtcProvider: vi.fn(() => ({
-    on: vi.fn(),
-    destroy: vi.fn(),
-    getPeers: vi.fn(() => new Map()),
-  })),
+  WebrtcProvider: class {
+    on() {}
+    destroy() {}
+    getPeers() { return new Map(); }
+  },
 }));
 
 vi.mock('y-protocols/awareness.js', () => ({
-  Awareness: vi.fn(() => ({
-    setLocalState: vi.fn(),
-    getStates: vi.fn(() => new Map()),
-    on: vi.fn(),
-    clientID: 1,
-  })),
+  Awareness: class {
+    clientID = 1;
+    setLocalState() {}
+    getLocalState() { return null; }
+    getStates() { return new Map(); }
+    on() {}
+  },
 }));
 
 describe('CircuitCollab', () => {
@@ -70,7 +52,7 @@ describe('CircuitCollab', () => {
       onRemoteCursor: vi.fn(),
     };
 
-    const collab = new (await import('../lib/collaboration/CircuitCollab')).CircuitCollab({
+    const collab = new CircuitCollab({
       provider: mockProvider,
       ...callbacks,
     });
@@ -87,7 +69,7 @@ describe('CircuitCollab', () => {
       onRemoteCursor: vi.fn(),
     };
 
-    const collab = new (await import('../lib/collaboration/CircuitCollab')).CircuitCollab({
+    const collab = new CircuitCollab({
       provider: mockProvider,
       ...callbacks,
     });
@@ -113,7 +95,7 @@ describe('CircuitCollab', () => {
       onRemoteCursor: vi.fn(),
     };
 
-    const collab = new (await import('../lib/collaboration/CircuitCollab')).CircuitCollab({
+    const collab = new CircuitCollab({
       provider: mockProvider,
       ...callbacks,
     });
@@ -141,7 +123,7 @@ describe('CircuitCollab', () => {
       onRemoteCursor: vi.fn(),
     };
 
-    const collab = new (await import('../lib/collaboration/CircuitCollab')).CircuitCollab({
+    const collab = new CircuitCollab({
       provider: mockProvider,
       ...callbacks,
     });
@@ -169,7 +151,7 @@ describe('CircuitCollab', () => {
       onRemoteCursor: vi.fn(),
     };
 
-    const collab = new (await import('../lib/collaboration/CircuitCollab')).CircuitCollab({
+    const collab = new CircuitCollab({
       provider: mockProvider,
       ...callbacks,
     });
@@ -194,7 +176,7 @@ describe('CircuitCollab', () => {
       onRemoteCursor: vi.fn(),
     };
 
-    const collab = new (await import('../lib/collaboration/CircuitCollab')).CircuitCollab({
+    const collab = new CircuitCollab({
       provider: mockProvider,
       ...callbacks,
     });
@@ -219,7 +201,7 @@ describe('CircuitCollab', () => {
       onRemoteCursor: vi.fn(),
     };
 
-    const collab = new (await import('../lib/collaboration/CircuitCollab')).CircuitCollab({
+    const collab = new CircuitCollab({
       provider: mockProvider,
       ...callbacks,
     });
@@ -247,7 +229,7 @@ describe('CircuitCollab', () => {
       onRemoteCursor: vi.fn(),
     };
 
-    const collab = new (await import('../lib/collaboration/CircuitCollab')).CircuitCollab({
+    const collab = new CircuitCollab({
       provider: mockProvider,
       ...callbacks,
     });
@@ -268,7 +250,7 @@ describe('CircuitCollab', () => {
   });
 
   it('disposes properly', () => {
-    const collab = new (await import('../lib/collaboration/CircuitCollab')).CircuitCollab({
+    const collab = new CircuitCollab({
       provider: mockProvider,
       onComponentsChange: vi.fn(),
       onWiresChange: vi.fn(),

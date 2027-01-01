@@ -1,5 +1,7 @@
+// @vitest-environment node
+
 /**
- * membrane-keypad-real-firmware.test.ts — the Keypad library itself, compiled
+ * membrane-keypad-real-firmware.test.ts - the Keypad library itself, compiled
  * for the Uno, reading the membrane-keypad part on avr8js. The wiring is the
  * one from issue #327 (rows 9 8 7 6, columns 5 4 3 2), where no key was ever
  * seen: the library drives the COLUMNS and reads the rows, and the part only
@@ -58,7 +60,7 @@ function boot() {
   return { out: () => out, runUntil, key, cleanup };
 }
 
-describe('membrane keypad — real Keypad.h firmware on the Uno', () => {
+describe('membrane keypad - real Keypad.h firmware on the Uno', () => {
   it('reads every pressed key once, on the wiring from issue #327', () => {
     const kp = boot();
     kp.runUntil(5_000_000, () => kp.out().includes('READY'));

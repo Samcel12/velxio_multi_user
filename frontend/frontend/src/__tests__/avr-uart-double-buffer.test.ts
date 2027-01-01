@@ -1,3 +1,5 @@
+// @vitest-environment node
+
 /**
  * The ATmega's transmitter is double-buffered (velxio/velxio-prod#161).
  *

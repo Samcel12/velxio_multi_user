@@ -1,3 +1,5 @@
+// @vitest-environment node
+
 /**
  * A custom chip's HIGH output drives its own supply voltage, as a CMOS part
  * does, not a fixed 5 V.

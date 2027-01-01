@@ -1,3 +1,5 @@
+// @vitest-environment node
+
 /**
  * Gallery and catalog texts that did not match the models (velxio/velxio-prod#135).
  *

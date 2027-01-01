@@ -1,3 +1,5 @@
+// @vitest-environment node
+
 /**
  * I2C and SPI transfers take their time on the wire (velxio/velxio-prod#159).
  *

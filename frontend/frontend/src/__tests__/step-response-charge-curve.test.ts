@@ -1,3 +1,5 @@
+// @vitest-environment node
+
 /**
  * With a board, a capacitor charges along its curve, and analogRead follows it
  * (velxio/velxio-prod#153, the curve itself).
